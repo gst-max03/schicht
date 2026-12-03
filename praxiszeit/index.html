@@ -145,7 +145,7 @@
           </span>
           <button type="button" id="btn-desktop-quick-sync" class="text-brand-600 dark:text-brand-400 font-bold hover:underline">Sync ↻</button>
         </div>
-        <div class="text-[10px] text-slate-400 font-semibold">PraxisZeit v1.1</div>
+        <div class="text-[10px] text-slate-400 font-semibold">PraxisZeit v1.3</div>
       </div>
     </aside>
 
@@ -179,8 +179,16 @@
             <div>
               <div class="text-xs font-bold uppercase tracking-wider text-brand-100">Aktive Mitarbeiterin</div>
               <h1 class="text-2xl lg:text-3xl font-black tracking-tight mt-0.5">Hallo, <span id="punch-greeting-name">...</span></h1>
-              <div id="punch-today-plan-banner" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold">
-                Kein Plan für heute hinterlegt
+              <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                <div id="punch-today-plan-banner" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold">
+                  Kein Plan für heute hinterlegt
+                </div>
+                <div id="punch-overtime-banner" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-bold">
+                  ⏱️ Konto: 0,00 h
+                </div>
+                <div id="punch-vacation-banner" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-bold">
+                  🌴 Resturlaub: -- Tg.
+                </div>
               </div>
             </div>
             <div class="flex md:flex-col items-baseline md:items-end justify-between border-t md:border-t-0 border-white/20 pt-3 md:pt-0">
@@ -249,7 +257,10 @@
               <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div>
                   <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Zeiten bearbeiten</div>
-                  <div id="editor-date-heading" class="text-lg font-black text-slate-900 dark:text-white">--</div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div id="editor-date-heading" class="text-lg font-black text-slate-900 dark:text-white">--</div>
+                    <span id="editor-holiday-badge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-xs font-extrabold"></span>
+                  </div>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <button type="button" id="btn-day-prev" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm transition">◀</button>
@@ -455,19 +466,49 @@
             <!-- Kompakte KPI-Leiste -->
             <div id="ts-kpi-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
 
-            <!-- Korrektur Überstunden Leiste (sichtbar bei einzelner Mitarbeiterin) -->
-            <div id="ts-correction-bar" class="hidden bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-2.5 text-xs">
-                <span class="font-extrabold text-slate-700 dark:text-slate-200">⚖️ Korrektur Überstunden (<span id="ts-corr-month-lbl">--</span>):</span>
-                <div class="flex items-center gap-1">
-                  <input type="text" inputmode="decimal" id="ts-corr-input" placeholder="z. B. +1,5 oder -0,5" class="w-28 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 font-mono font-bold text-sm">
-                  <span class="font-bold text-slate-500">Std.</span>
+            <!-- Korrektur Überstunden & Urlaubskonto Leiste (sichtbar bei einzelner Mitarbeiterin) -->
+            <div id="ts-correction-bar" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm divide-y divide-slate-100 dark:divide-slate-800">
+              <!-- Zeile 1: Übertrag & Korrektur Überstunden -->
+              <div class="p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                  <span class="font-extrabold text-slate-700 dark:text-slate-200">⚖️ Überstunden (<span id="ts-corr-month-lbl">--</span>):</span>
+                  <div class="flex items-center gap-1">
+                    <label for="ts-prev-saldo-input" class="font-bold text-slate-500">Übertrag:</label>
+                    <input type="text" inputmode="decimal" id="ts-prev-saldo-input" placeholder="0,00" class="w-24 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 font-mono font-bold text-xs">
+                    <span id="ts-prev-mode-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">Auto</span>
+                    <button type="button" id="btn-reset-ts-prev" class="hidden px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-[10px] font-bold text-slate-600 dark:text-slate-300" title="Wieder automatisch aus Vormonat übernehmen">↺ Auto</button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <label for="ts-corr-input" class="font-bold text-slate-500">Korrektur:</label>
+                    <input type="text" inputmode="decimal" id="ts-corr-input" placeholder="+/- Std." class="w-24 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 font-mono font-bold text-xs">
+                  </div>
+                  <input type="text" id="ts-corr-note" placeholder="Grund / Bemerkung (optional)" class="w-48 sm:w-56 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
                 </div>
-                <input type="text" id="ts-corr-note" placeholder="Grund / Bemerkung (optional)" class="w-56 sm:w-64 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                <button type="button" id="btn-save-ts-corr" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-extrabold rounded-xl text-xs shadow-sm active:scale-95 transition">
+                  💾 Überstunden speichern
+                </button>
               </div>
-              <button type="button" id="btn-save-ts-corr" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-extrabold rounded-xl text-xs shadow-sm active:scale-95 transition">
-                💾 Korrektur speichern
-              </button>
+
+              <!-- Zeile 2: Urlaubskonto für das ausgewählte Jahr -->
+              <div class="p-3.5 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-800/30">
+                <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                  <span class="font-extrabold text-purple-700 dark:text-purple-300">🌴 Urlaubskonto <span id="ts-vac-year-lbl">2026</span>:</span>
+                  <div class="flex items-center gap-1">
+                    <label for="ts-vac-base-input" class="font-bold text-slate-500">Jahresanspruch:</label>
+                    <input type="number" step="0.5" min="0" id="ts-vac-base-input" class="w-20 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-mono font-bold text-xs">
+                    <span class="text-slate-400">Tg.</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <label for="ts-vac-carry-input" class="font-bold text-slate-500">Rest Vorjahr:</label>
+                    <input type="number" step="0.5" id="ts-vac-carry-input" class="w-20 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-mono font-bold text-xs">
+                    <span class="text-slate-400">Tg.</span>
+                  </div>
+                  <span id="ts-vac-detail-hint" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400"></span>
+                </div>
+                <button type="button" id="btn-save-ts-vac" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-xl text-xs shadow-sm active:scale-95 transition">
+                  💾 Urlaub speichern
+                </button>
+              </div>
             </div>
 
             <!-- Tabelle -->
@@ -526,13 +567,14 @@
               </div>
 
               <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
-                <table class="w-full text-left border-collapse text-sm min-w-[460px]">
+                <table class="w-full text-left border-collapse text-sm min-w-[540px]">
                   <thead class="bg-slate-50 dark:bg-slate-800/80 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200 dark:border-slate-800">
                     <tr>
                       <th class="py-2 px-3">Name</th>
-                      <th class="py-2 px-3 w-24">Kürzel</th>
-                      <th class="py-2 px-3 w-32">Wochenstd.</th>
-                      <th class="py-2 px-3 text-right w-28">Aktionen</th>
+                      <th class="py-2 px-3 w-20">Kürzel</th>
+                      <th class="py-2 px-3 w-28">Wochenstd.</th>
+                      <th class="py-2 px-3 w-28">Urlaub/Jahr</th>
+                      <th class="py-2 px-3 text-right w-24">Aktionen</th>
                     </tr>
                   </thead>
                   <tbody id="settings-emp-list" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
@@ -540,12 +582,13 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
-                <input type="text" id="new-emp-name" placeholder="Neue Mitarbeiterin (Vor- & Nachname)" class="sm:col-span-5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                <input type="text" id="new-emp-name" placeholder="Neue Mitarbeiterin (Vor- & Nachname)" class="sm:col-span-4 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
                 <input type="text" id="new-emp-short" maxlength="3" placeholder="Kürzel" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold uppercase">
                 <input type="number" id="new-emp-hours" step="0.5" min="0" max="60" placeholder="Std/Wo" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
-                <div class="sm:col-span-3 flex items-center justify-between sm:justify-end gap-2">
+                <input type="number" id="new-emp-vac" step="0.5" min="0" max="60" value="30" placeholder="Urlaub Tg." title="Urlaubstage pro Jahr" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                <div class="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
                   <input type="color" id="new-emp-color" value="#0d9488" title="Farbe wählen" class="w-9 h-9 rounded-lg cursor-pointer bg-transparent border-0">
-                  <button type="button" id="btn-add-emp" class="flex-1 sm:flex-initial px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs shadow-sm active:scale-95 transition">
+                  <button type="button" id="btn-add-emp" class="flex-1 sm:flex-initial px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs shadow-sm active:scale-95 transition">
                     + Anlegen
                   </button>
                 </div>
@@ -855,14 +898,18 @@
         <label class="text-xs font-bold text-slate-500 block mb-1">Name</label>
         <input type="text" id="edit-emp-name" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
       </div>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-3 gap-2">
         <div>
           <label class="text-xs font-bold text-slate-500 block mb-1">Kürzel</label>
           <input type="text" id="edit-emp-short" maxlength="3" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold uppercase">
         </div>
         <div>
-          <label class="text-xs font-bold text-slate-500 block mb-1">Wochenstd. (Info)</label>
+          <label class="text-xs font-bold text-slate-500 block mb-1">Std./Wo</label>
           <input type="number" step="0.5" id="edit-emp-hours" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500 block mb-1">Urlaub/J.</label>
+          <input type="number" step="0.5" min="0" id="edit-emp-vac" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -1094,14 +1141,67 @@
       return minToTime(result);
     }
 
+    /********************************************************************
+     * FEIERTAGE (BAYERN – DYNAMISCH PER OSTERFORMEL)
+     ********************************************************************/
+    function getEasterDate(year) {
+      const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+      const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, month - 1, day);
+    }
+
+    const holidayCache = {};
+    function getHolidaysForYear(year) {
+      if (holidayCache[year]) return holidayCache[year];
+      const h = {};
+      const add = (m, d, name) => { h[`${year}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`] = name; };
+      add(1, 1, 'Neujahr');
+      add(1, 6, 'Hl. 3 Könige');
+      add(5, 1, 'Tag der Arbeit');
+      add(8, 15, 'Mariä Himmelf.');
+      add(10, 3, 'Tag d. Dt. Einheit');
+      add(11, 1, 'Allerheiligen');
+      add(12, 25, '1. Weihnachtstag');
+      add(12, 26, '2. Weihnachtstag');
+      const easter = getEasterDate(year);
+      const addDays = (days, name) => {
+        const d = new Date(easter);
+        d.setDate(d.getDate() + days);
+        add(d.getMonth() + 1, d.getDate(), name);
+      };
+      addDays(-2, 'Karfreitag');
+      addDays(1, 'Ostermontag');
+      addDays(39, 'Chr. Himmelfahrt');
+      addDays(50, 'Pfingstmontag');
+      addDays(60, 'Fronleichnam');
+      holidayCache[year] = h;
+      return h;
+    }
+
+    function isHoliday(isoDate) {
+      if (!isoDate) return null;
+      const year = parseInt(isoDate.split('-')[0], 10);
+      return getHolidaysForYear(year)[isoDate] || null;
+    }
+
+    function fmtDays(num) {
+      if (num === null || num === undefined || isNaN(num)) return '0';
+      const r = Math.round(num * 10) / 10;
+      return Number.isInteger(r) ? String(r) : r.toFixed(1).replace('.', ',');
+    }
+
     function ensureEmpStore(empId) {
       if (!empDataDB[empId]) {
-        empDataDB[empId] = { entries: {}, plan: {}, defaultWeekHistory: [], months: {}, updatedAt: '' };
+        empDataDB[empId] = { entries: {}, plan: {}, defaultWeekHistory: [], months: {}, vacation: {}, updatedAt: '' };
       }
       if (!empDataDB[empId].entries) empDataDB[empId].entries = {};
       if (!empDataDB[empId].plan) empDataDB[empId].plan = {};
       if (!Array.isArray(empDataDB[empId].defaultWeekHistory)) empDataDB[empId].defaultWeekHistory = [];
       if (!empDataDB[empId].months) empDataDB[empId].months = {};
+      if (!empDataDB[empId].vacation) empDataDB[empId].vacation = {};
       return empDataDB[empId];
     }
 
@@ -1162,7 +1262,49 @@
     function getMonthMeta(empId, year, month) {
       const store = ensureEmpStore(empId);
       const ym = `${year}-${String(month + 1).padStart(2, '0')}`;
-      return store.months[ym] || { corr: 0, corrNote: '' };
+      return store.months[ym] || { corr: 0, corrNote: '', manualPrev: false, prevVal: 0 };
+    }
+
+    function getVacationYearConfig(empId, year) {
+      const store = ensureEmpStore(empId);
+      const emp = getEmployeeById(empId);
+      const yStr = String(year);
+      const saved = store.vacation && store.vacation[yStr];
+      const empDefault = (emp && emp.vacationDays !== undefined && emp.vacationDays !== '')
+        ? parseGermanNumber(emp.vacationDays)
+        : 30;
+      return {
+        base: (saved && saved.base !== undefined && saved.base !== null) ? parseGermanNumber(saved.base) : empDefault,
+        carryOver: (saved && saved.carryOver !== undefined && saved.carryOver !== null) ? parseGermanNumber(saved.carryOver) : 0
+      };
+    }
+
+    function getVacationSummaryForEmployee(empId, year) {
+      const store = ensureEmpStore(empId);
+      const cfg = getVacationYearConfig(empId, year);
+      const todayIso = toISODate(new Date());
+      let taken = 0;
+      let planned = 0;
+
+      for (let m = 0; m < 12; m++) {
+        const daysInMonth = new Date(year, m + 1, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = toISODate(new Date(year, m, d));
+          if (isHoliday(iso)) continue;
+          const e = store.entries[iso];
+          const p = getEffectivePlan(empId, iso);
+          const isVac = (e && e.status === 'URLAUB') || ((!e || !e.status || e.status === 'WORK') && p && p.status === 'URLAUB');
+          if (isVac) {
+            if (iso <= todayIso) taken++;
+            else planned++;
+          }
+        }
+      }
+
+      const total = Math.round((cfg.base + cfg.carryOver) * 10) / 10;
+      const used = taken + planned;
+      const remaining = Math.round((total - used) * 10) / 10;
+      return { base: cfg.base, carryOver: cfg.carryOver, total, taken, planned, used, remaining };
     }
 
     function calcBlockMinutes(tIn, tOut) {
@@ -1191,13 +1333,63 @@
       return Math.round((mins / 60) * 100) / 100;
     }
 
+    // Zentrale Tagesberechnung (berücksichtigt Feiertage, Urlaub, Krank, Fortbildung & Zukunft)
+    function calcDayMetrics(empId, isoDate) {
+      const store = ensureEmpStore(empId);
+      const e = store.entries[isoDate];
+      const p = getEffectivePlan(empId, isoDate);
+      const hol = isHoliday(isoDate);
+      const worked = calcEntryHours(e);
+      const plan = calcPlanHours(p, isoDate);
+      const todayIso = toISODate(new Date());
+
+      const status = (e && e.status && e.status !== 'WORK')
+        ? e.status
+        : (p && p.status && p.status !== 'WORK' ? p.status : 'WORK');
+
+      let ist = worked;
+      let diff = 0;
+      let credited = false;
+      let creditReason = '';
+      let countsForOvertime = true;
+
+      if (worked > 0) {
+        ist = worked;
+        diff = Math.round((worked - (hol ? 0 : plan)) * 100) / 100;
+      } else if (hol) {
+        ist = plan;
+        diff = 0;
+        credited = plan > 0;
+        creditReason = hol;
+      } else if (status === 'URLAUB' || status === 'KRANK' || status === 'FORTBILDUNG') {
+        ist = plan;
+        diff = 0;
+        credited = plan > 0;
+        creditReason = STATUS_META[status].label;
+      } else if (isoDate >= todayIso) {
+        ist = 0;
+        diff = 0;
+        countsForOvertime = false;
+      } else {
+        ist = 0;
+        diff = Math.round((0 - plan) * 100) / 100;
+      }
+
+      return { e, p, hol, status, worked, plan, ist, diff, credited, creditReason, countsForOvertime };
+    }
+
     function describePlan(planObj, isoDate) {
-      if (!planObj) return { text: '—', short: '—', cls: 'text-slate-400' };
+      const hol = isHoliday(isoDate);
+      if (!planObj) {
+        if (hol) return { text: `Feiertag (${hol})`, short: '🎉 Feiertag', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200' };
+        return { text: '—', short: '—', cls: 'text-slate-400' };
+      }
       const st = planObj.status || 'WORK';
       if (st === 'URLAUB') return { text: 'Urlaub', short: 'Urlaub', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200' };
       if (st === 'KRANK') return { text: 'Krank', short: 'Krank', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200' };
       if (st === 'FORTBILDUNG') return { text: 'Fortbildung', short: 'Fortb.', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200' };
       if (st === 'FREI') return { text: 'Frei', short: 'Frei', cls: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400' };
+      if (hol) return { text: `Feiertag (${hol})`, short: '🎉 Feiertag', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200' };
       if (planObj.customStart && planObj.customEnd) {
         return { text: `${planObj.customStart}–${planObj.customEnd}`, short: `${planObj.customStart}–${planObj.customEnd}`, cls: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100' };
       }
@@ -1645,7 +1837,8 @@ function doGet(e) {
       if (!activeUserId || !getEmployeeById(activeUserId)) return;
 
       const store = ensureEmpStore(activeUserId);
-      const todayIso = toISODate(new Date());
+      const now = new Date();
+      const todayIso = toISODate(now);
       const todayPlan = getEffectivePlan(activeUserId, todayIso);
       const todayEntry = store.entries[todayIso];
 
@@ -1653,8 +1846,14 @@ function doGet(e) {
       const pDesc = describePlan(todayPlan, todayIso);
       const pHours = calcPlanHours(todayPlan, todayIso);
       planBanner.textContent = pDesc.text !== '—'
-        ? `Heute geplant: ${pDesc.text}${pHours > 0 ? ` (${fmtHours(pHours)} h)` : ''}`
+        ? `Heute: ${pDesc.text}${pHours > 0 ? ` (${fmtHours(pHours)} h)` : ''}`
         : 'Heute kein Einsatz im Plan eingetragen';
+
+      // Eigenes Überstunden-Konto & Resturlaub oben anzeigen
+      const curMonthSum = getMonthlySummaryForEmployee(activeUserId, now.getFullYear(), now.getMonth());
+      const curVacSum = getVacationSummaryForEmployee(activeUserId, now.getFullYear());
+      document.getElementById('punch-overtime-banner').textContent = `⏱️ Konto: ${fmtHours(curMonthSum.saldo, true)} h`;
+      document.getElementById('punch-vacation-banner').textContent = `🌴 Resturlaub ${now.getFullYear()}: ${fmtDays(curVacSum.remaining)} Tg.`;
 
       const openBlock = todayEntry && Array.isArray(todayEntry.blocks)
         ? todayEntry.blocks.find(b => b.in && !b.out)
@@ -1678,6 +1877,15 @@ function doGet(e) {
       document.getElementById('editor-date-heading').textContent = formatDateDE(selectedPunchDate);
       document.getElementById('editor-date-input').value = selectedPunchDate;
       document.getElementById('editor-note').value = punchDraft.note || '';
+
+      const hol = isHoliday(selectedPunchDate);
+      const holBadge = document.getElementById('editor-holiday-badge');
+      if (hol) {
+        holBadge.textContent = `🎉 ${hol}`;
+        holBadge.classList.remove('hidden');
+      } else {
+        holBadge.classList.add('hidden');
+      }
 
       renderEditorStatusPills();
       renderEditorBlocks();
@@ -1754,10 +1962,24 @@ function doGet(e) {
 
     function updatePunchKPIs() {
       if (!activeUserId) return;
-      const ist = calcEntryHours(punchDraft);
+      const worked = calcEntryHours(punchDraft);
       const effPlan = getEffectivePlan(activeUserId, selectedPunchDate);
       const plan = calcPlanHours(effPlan, selectedPunchDate);
-      const diff = Math.round((ist - plan) * 100) / 100;
+      const hol = isHoliday(selectedPunchDate);
+      const st = (punchDraft && punchDraft.status && punchDraft.status !== 'WORK')
+        ? punchDraft.status
+        : (effPlan && effPlan.status ? effPlan.status : 'WORK');
+
+      let ist = worked;
+      let diff = 0;
+      if (worked > 0) {
+        diff = Math.round((worked - (hol ? 0 : plan)) * 100) / 100;
+      } else if (hol || st === 'URLAUB' || st === 'KRANK' || st === 'FORTBILDUNG') {
+        ist = plan;
+        diff = 0;
+      } else {
+        diff = Math.round((0 - plan) * 100) / 100;
+      }
 
       document.getElementById('punch-kpi-ist').textContent = `${fmtHours(ist)} h`;
       document.getElementById('punch-kpi-plan').textContent = `${fmtHours(plan)} h`;
@@ -2074,6 +2296,7 @@ function doGet(e) {
         const kw = getISOWeek(dateObj);
         const isToday = iso === todayIso;
         const isWe = wd === 0 || wd === 6;
+        const hol = isHoliday(iso);
 
         // KW-Trennzeile mit Kopier-Button
         if (kw !== lastKW) {
@@ -2111,17 +2334,19 @@ function doGet(e) {
         const aActive = (pObj.status || 'WORK') === 'WORK' && pObj.afternoon && !pObj.customStart;
 
         const hintParts = [];
+        if (hol) hintParts.push(`<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-[10px] font-extrabold">🎉 ${escapeHTML(hol)}</span>`);
         if (pObj.isDefault) hintParts.push('<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] font-bold">Standard</span>');
         else if (pObj.isOverride) hintParts.push('<span class="px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-[10px] font-bold">Angepasst</span>');
         if (pObj.customStart && pObj.customEnd) hintParts.push(`<span class="font-mono text-[11px] font-bold text-slate-700 dark:text-slate-200">${pObj.customStart}–${pObj.customEnd}</span>`);
         if (pObj.note) hintParts.push(`<span class="text-[11px] text-slate-500 truncate">${escapeHTML(pObj.note)}</span>`);
 
         const tr = document.createElement('tr');
-        tr.className = `${isToday ? 'bg-brand-50/70 dark:bg-brand-900/25' : (isWe ? 'bg-slate-50/60 dark:bg-slate-900/40' : '')} hover:bg-slate-50 dark:hover:bg-slate-800/40 transition`;
+        tr.className = `${isToday ? 'bg-brand-50/70 dark:bg-brand-900/25' : (hol ? 'bg-amber-50/60 dark:bg-amber-950/20' : (isWe ? 'bg-slate-50/60 dark:bg-slate-900/40' : ''))} hover:bg-slate-50 dark:hover:bg-slate-800/40 transition`;
         tr.innerHTML = `
           <td class="py-2 px-4 whitespace-nowrap">
-            <span class="font-extrabold ${isToday ? 'text-brand-700 dark:text-brand-300' : ''}">${WD_SHORT[wd]}, ${String(d).padStart(2, '0')}.${String(planMonth + 1).padStart(2, '0')}.</span>
+            <span class="font-extrabold ${isToday ? 'text-brand-700 dark:text-brand-300' : (hol ? 'text-amber-700 dark:text-amber-300' : '')}">${WD_SHORT[wd]}, ${String(d).padStart(2, '0')}.${String(planMonth + 1).padStart(2, '0')}.</span>
             ${isToday ? '<span class="ml-1 text-[10px] font-extrabold text-brand-600 dark:text-brand-400">HEUTE</span>' : ''}
+            ${hol ? '<span class="ml-1 text-amber-500" title="' + escapeHTML(hol) + '">★</span>' : ''}
           </td>
           <td class="py-1.5 px-3">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -2268,9 +2493,11 @@ function doGet(e) {
           ${days.map(d => {
             const iso = toISODate(d);
             const isToday = iso === todayIso;
-            return `<th class="py-3 px-2 text-center ${isToday ? 'bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300' : ''}">
-              <div>${WD_SHORT[d.getDay()]}</div>
+            const hol = isHoliday(iso);
+            return `<th class="py-3 px-2 text-center ${isToday ? 'bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300' : (hol ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300' : '')}">
+              <div>${WD_SHORT[d.getDay()]}${hol ? ' ★' : ''}</div>
               <div class="text-[10px] font-semibold opacity-75">${formatShortDate(d)}</div>
+              ${hol ? `<div class="text-[9px] font-extrabold truncate max-w-[90px] mx-auto">${escapeHTML(hol)}</div>` : ''}
             </th>`;
           }).join('')}
           <th class="py-3 px-3 text-right w-24">Plan-Std.</th>
@@ -2362,40 +2589,105 @@ function doGet(e) {
       else renderTimesheetSingleEmployee(tsSelectedEmpFilter);
     }
 
-    function getMonthlySummaryForEmployee(empId, year, month) {
-      const store = ensureEmpStore(empId);
+    function getMonthBaseStats(empId, year, month) {
       const daysInMonth = new Date(year, month + 1, 0).getDate();
-      let ist = 0, plan = 0, workDays = 0, urlaub = 0, krank = 0, fortb = 0;
+      let ist = 0, worked = 0, plan = 0, rawDiff = 0, workDays = 0, urlaub = 0, krank = 0, fortb = 0;
 
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = toISODate(new Date(year, month, d));
-        const e = store.entries[iso];
-        const p = getEffectivePlan(empId, iso);
-        const hIst = calcEntryHours(e);
-        const hPlan = calcPlanHours(p, iso);
-        ist += hIst;
-        plan += hPlan;
-        if (hIst > 0) workDays++;
-
-        const st = (e && e.status && e.status !== 'WORK') ? e.status : (p && p.status ? p.status : 'WORK');
-        if (st === 'URLAUB') urlaub++;
-        else if (st === 'KRANK') krank++;
-        else if (st === 'FORTBILDUNG') fortb++;
+        const m = calcDayMetrics(empId, iso);
+        ist += m.ist;
+        worked += m.worked;
+        plan += m.plan;
+        rawDiff += m.diff;
+        if (m.worked > 0) workDays++;
+        if (!m.hol) {
+          if (m.status === 'URLAUB') urlaub++;
+          else if (m.status === 'KRANK') krank++;
+          else if (m.status === 'FORTBILDUNG') fortb++;
+        }
       }
 
       const meta = getMonthMeta(empId, year, month);
       const corr = parseGermanNumber(meta.corr || 0);
-      const rawDiff = Math.round((ist - plan) * 100) / 100;
-      const saldo = Math.round((rawDiff + corr) * 100) / 100;
-
       return {
         ist: Math.round(ist * 100) / 100,
+        worked: Math.round(worked * 100) / 100,
         plan: Math.round(plan * 100) / 100,
-        rawDiff,
+        rawDiff: Math.round(rawDiff * 100) / 100,
         corr,
         corrNote: meta.corrNote || '',
+        workDays, urlaub, krank, fortb,
+        meta
+      };
+    }
+
+    function getAutoPrevSaldoForMonth(empId, targetYear, targetMonth) {
+      const store = ensureEmpStore(empId);
+      const targetYM = `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}`;
+
+      const manualMonths = Object.keys(store.months)
+        .filter(ym => ym < targetYM && store.months[ym] && store.months[ym].manualPrev)
+        .sort();
+
+      let startYM = '';
+      let runningSaldo = 0;
+
+      if (manualMonths.length > 0) {
+        startYM = manualMonths[manualMonths.length - 1];
+        runningSaldo = parseGermanNumber(store.months[startYM].prevVal || 0);
+      } else {
+        const candidateYMs = [];
+        Object.keys(store.entries).forEach(iso => candidateYMs.push(iso.slice(0, 7)));
+        Object.keys(store.months).forEach(ym => {
+          const mm = store.months[ym];
+          if (mm && (parseGermanNumber(mm.corr) !== 0 || mm.manualPrev)) candidateYMs.push(ym);
+        });
+        const earlier = candidateYMs.filter(ym => ym < targetYM).sort();
+        if (earlier.length === 0) return 0;
+        startYM = earlier[0];
+        runningSaldo = 0;
+      }
+
+      let [cy, cm] = startYM.split('-').map(Number);
+      cm -= 1;
+      let guard = 0;
+
+      while ((cy < targetYear || (cy === targetYear && cm < targetMonth)) && guard < 120) {
+        const b = getMonthBaseStats(empId, cy, cm);
+        runningSaldo = Math.round((runningSaldo + b.rawDiff + b.corr) * 100) / 100;
+        cm++;
+        if (cm > 11) { cm = 0; cy++; }
+        guard++;
+      }
+
+      return runningSaldo;
+    }
+
+    function getMonthlySummaryForEmployee(empId, year, month) {
+      const b = getMonthBaseStats(empId, year, month);
+      const autoPrevSaldo = getAutoPrevSaldoForMonth(empId, year, month);
+      const isManualPrev = !!(b.meta && b.meta.manualPrev);
+      const prevSaldo = isManualPrev ? parseGermanNumber(b.meta.prevVal || 0) : autoPrevSaldo;
+      const monthSaldo = Math.round((b.rawDiff + b.corr) * 100) / 100;
+      const saldo = Math.round((prevSaldo + monthSaldo) * 100) / 100;
+
+      return {
+        ist: b.ist,
+        worked: b.worked,
+        plan: b.plan,
+        rawDiff: b.rawDiff,
+        corr: b.corr,
+        corrNote: b.corrNote,
+        prevSaldo,
+        autoPrevSaldo,
+        isManualPrev,
+        monthSaldo,
         saldo,
-        workDays, urlaub, krank, fortb
+        workDays: b.workDays,
+        urlaub: b.urlaub,
+        krank: b.krank,
+        fortb: b.fortb
       };
     }
 
@@ -2405,33 +2697,35 @@ function doGet(e) {
       const tbody = document.getElementById('ts-table-tbody');
       const tfoot = document.getElementById('ts-table-tfoot');
 
-      let totalIst = 0, totalPlan = 0, totalCorr = 0, totalSaldo = 0, totalUrlaub = 0, totalKrank = 0;
+      let totalIst = 0, totalPlan = 0, totalPrev = 0, totalCorr = 0, totalSaldo = 0, totalUrlaub = 0, totalKrank = 0;
       const rows = settingsDB.employees.map(emp => {
         const s = getMonthlySummaryForEmployee(emp.id, tsYear, tsMonth);
-        totalIst += s.ist; totalPlan += s.plan; totalCorr += s.corr; totalSaldo += s.saldo;
+        const v = getVacationSummaryForEmployee(emp.id, tsYear);
+        totalIst += s.ist; totalPlan += s.plan; totalPrev += s.prevSaldo; totalCorr += s.corr; totalSaldo += s.saldo;
         totalUrlaub += s.urlaub; totalKrank += s.krank;
-        return { emp, s };
+        return { emp, s, v };
       });
 
       kpiGrid.innerHTML = `
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Team Ist-Std.</div>
+          <div class="text-[11px] font-bold uppercase text-slate-400">Team Ist / Plan</div>
           <div class="text-xl font-black text-slate-900 dark:text-white mt-0.5">${fmtHours(totalIst)} h</div>
+          <div class="text-[11px] text-slate-400 font-semibold">Plan: ${fmtHours(totalPlan)} h</div>
         </div>
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Team Plan-Std.</div>
-          <div class="text-xl font-black text-slate-600 dark:text-slate-300 mt-0.5">${fmtHours(totalPlan)} h</div>
+          <div class="text-[11px] font-bold uppercase text-slate-400">Übertrag Vormonat</div>
+          <div class="text-xl font-black text-slate-700 dark:text-slate-200 mt-0.5">${fmtHours(totalPrev, true)} h</div>
         </div>
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Korrekturen</div>
+          <div class="text-[11px] font-bold uppercase text-slate-400">Korrekturen (${MONTH_NAMES[tsMonth].slice(0,3)})</div>
           <div class="text-xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5">${fmtHours(totalCorr, true)} h</div>
         </div>
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Gesamt-Saldo</div>
+          <div class="text-[11px] font-bold uppercase text-slate-400">Überstd.-Konto ges.</div>
           <div class="text-xl font-black mt-0.5 ${totalSaldo >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtHours(totalSaldo, true)} h</div>
         </div>
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm col-span-2 lg:col-span-1">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Urlaub / Krank</div>
+          <div class="text-[11px] font-bold uppercase text-slate-400">Urlaub / Krank (Mon.)</div>
           <div class="text-xl font-black text-slate-900 dark:text-white mt-0.5">${totalUrlaub} / ${totalKrank} <span class="text-xs font-bold text-slate-400">Tg.</span></div>
         </div>
       `;
@@ -2439,12 +2733,12 @@ function doGet(e) {
       thead.innerHTML = `
         <tr>
           <th class="py-3 px-4">Mitarbeiterin</th>
-          <th class="py-3 px-3 text-center">Tage</th>
-          <th class="py-3 px-3 text-right">Ist-Std.</th>
-          <th class="py-3 px-3 text-right">Plan-Std.</th>
+          <th class="py-3 px-3 text-right">Ist / Plan</th>
+          <th class="py-3 px-3 text-right">Übertrag</th>
+          <th class="py-3 px-3 text-right">Monat</th>
           <th class="py-3 px-3 text-right">Korrektur</th>
-          <th class="py-3 px-3 text-right">Saldo</th>
-          <th class="py-3 px-3 text-center">U / K</th>
+          <th class="py-3 px-3 text-right">Konto</th>
+          <th class="py-3 px-3 text-center">Resturlaub ${tsYear}</th>
           <th class="py-3 px-4 text-right">Aktion</th>
         </tr>
       `;
@@ -2454,7 +2748,7 @@ function doGet(e) {
         tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400">Keine Mitarbeiterinnen vorhanden.</td></tr>';
       }
 
-      rows.forEach(({ emp, s }) => {
+      rows.forEach(({ emp, s, v }) => {
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/40 transition';
         tr.innerHTML = `
@@ -2464,14 +2758,20 @@ function doGet(e) {
               <span class="font-bold text-slate-900 dark:text-white">${escapeHTML(emp.name)}</span>
             </div>
           </td>
-          <td class="py-3 px-3 text-center font-semibold">${s.workDays}</td>
-          <td class="py-3 px-3 text-right font-mono font-extrabold">${fmtHours(s.ist)} h</td>
-          <td class="py-3 px-3 text-right font-mono text-slate-500">${fmtHours(s.plan)} h</td>
-          <td class="py-3 px-3 text-right font-mono font-bold ${s.corr !== 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-300 dark:text-slate-600'}">${s.corr !== 0 ? fmtHours(s.corr, true) + ' h' : '—'}</td>
-          <td class="py-3 px-3 text-right font-mono font-extrabold ${s.saldo > 0 ? 'text-emerald-600' : (s.saldo < 0 ? 'text-rose-600' : 'text-slate-400')}">${fmtHours(s.saldo, true)} h</td>
-          <td class="py-3 px-3 text-center text-xs font-semibold">${s.urlaub} / ${s.krank}</td>
+          <td class="py-3 px-3 text-right font-mono text-xs">
+            <div class="font-extrabold text-slate-900 dark:text-white">${fmtHours(s.ist)} h</div>
+            <div class="text-slate-400">${fmtHours(s.plan)} h</div>
+          </td>
+          <td class="py-3 px-3 text-right font-mono text-xs font-semibold text-slate-500">${fmtHours(s.prevSaldo, true)} h</td>
+          <td class="py-3 px-3 text-right font-mono text-xs font-bold ${s.rawDiff > 0 ? 'text-emerald-600' : (s.rawDiff < 0 ? 'text-rose-600' : 'text-slate-400')}">${fmtHours(s.rawDiff, true)} h</td>
+          <td class="py-3 px-3 text-right font-mono text-xs font-bold ${s.corr !== 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-300 dark:text-slate-600'}">${s.corr !== 0 ? fmtHours(s.corr, true) + ' h' : '—'}</td>
+          <td class="py-3 px-3 text-right font-mono font-black ${s.saldo >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtHours(s.saldo, true)} h</td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold ${v.remaining < 0 ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' : 'bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'}">${fmtDays(v.remaining)} Tg.</span>
+            <div class="text-[10px] text-slate-400">${fmtDays(v.used)} / ${fmtDays(v.total)}</div>
+          </td>
           <td class="py-3 px-4 text-right">
-            <button type="button" data-open-emp="${emp.id}" class="px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-extrabold hover:bg-brand-100 transition">Zeiten öffnen →</button>
+            <button type="button" data-open-emp="${emp.id}" class="px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-extrabold hover:bg-brand-100 transition">Öffnen →</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -2480,13 +2780,12 @@ function doGet(e) {
       tfoot.innerHTML = `
         <tr>
           <td class="py-3 px-4">Gesamt Team</td>
+          <td class="py-3 px-3 text-right font-mono text-xs">${fmtHours(totalIst)} / ${fmtHours(totalPlan)} h</td>
+          <td class="py-3 px-3 text-right font-mono text-xs">${fmtHours(totalPrev, true)} h</td>
           <td class="py-3 px-3"></td>
-          <td class="py-3 px-3 text-right font-mono">${fmtHours(totalIst)} h</td>
-          <td class="py-3 px-3 text-right font-mono">${fmtHours(totalPlan)} h</td>
-          <td class="py-3 px-3 text-right font-mono text-indigo-600 dark:text-indigo-400">${fmtHours(totalCorr, true)} h</td>
+          <td class="py-3 px-3 text-right font-mono text-xs text-indigo-600 dark:text-indigo-400">${fmtHours(totalCorr, true)} h</td>
           <td class="py-3 px-3 text-right font-mono ${totalSaldo >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtHours(totalSaldo, true)} h</td>
-          <td class="py-3 px-3 text-center text-xs">${totalUrlaub} / ${totalKrank}</td>
-          <td class="py-3 px-4"></td>
+          <td colspan="2" class="py-3 px-4"></td>
         </tr>
       `;
 
@@ -2499,35 +2798,56 @@ function doGet(e) {
     }
 
     function renderTimesheetSingleEmployee(empId) {
-      const store = ensureEmpStore(empId);
       const s = getMonthlySummaryForEmployee(empId, tsYear, tsMonth);
+      const v = getVacationSummaryForEmployee(empId, tsYear);
       const kpiGrid = document.getElementById('ts-kpi-grid');
 
-      // Korrektur-Leiste befüllen
+      // Überstunden-Leiste befüllen
       document.getElementById('ts-corr-month-lbl').textContent = `${MONTH_NAMES[tsMonth]} ${tsYear}`;
+      const prevInp = document.getElementById('ts-prev-saldo-input');
+      prevInp.value = fmtHours(s.prevSaldo, s.prevSaldo > 0);
+      prevInp.dataset.autoVal = String(s.autoPrevSaldo);
+      const prevBadge = document.getElementById('ts-prev-mode-badge');
+      prevBadge.textContent = s.isManualPrev ? 'Manuell' : 'Auto';
+      prevBadge.className = s.isManualPrev
+        ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
+        : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
+      document.getElementById('btn-reset-ts-prev').classList.toggle('hidden', !s.isManualPrev);
+
       document.getElementById('ts-corr-input').value = s.corr !== 0 ? fmtHours(s.corr, s.corr > 0) : '';
       document.getElementById('ts-corr-note').value = s.corrNote || '';
 
+      // Urlaubskonto-Leiste befüllen
+      document.getElementById('ts-vac-year-lbl').textContent = tsYear;
+      document.getElementById('ts-vac-base-input').value = v.base;
+      document.getElementById('ts-vac-carry-input').value = v.carryOver;
+      document.getElementById('ts-vac-detail-hint').textContent = `Gesamt: ${fmtDays(v.total)} Tg. • Genommen: ${fmtDays(v.taken)} · Geplant: ${fmtDays(v.planned)} → Rest: ${fmtDays(v.remaining)} Tg.`;
+
       kpiGrid.innerHTML = `
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Ist-Stunden</div>
+          <div class="text-[11px] font-bold uppercase text-slate-400">Ist / Plan (Monat)</div>
           <div class="text-xl font-black text-slate-900 dark:text-white mt-0.5">${fmtHours(s.ist)} h</div>
+          <div class="text-[11px] text-slate-400 font-semibold">Plan: ${fmtHours(s.plan)} h</div>
         </div>
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Plan-Stunden</div>
-          <div class="text-xl font-black text-slate-600 dark:text-slate-300 mt-0.5">${fmtHours(s.plan)} h</div>
+          <div class="text-[11px] font-bold uppercase text-slate-400">Übertrag Vormonat</div>
+          <div class="text-xl font-black text-slate-700 dark:text-slate-200 mt-0.5">${fmtHours(s.prevSaldo, true)} h</div>
+          <div class="text-[11px] text-slate-400 font-semibold">${s.isManualPrev ? 'Manuell gesetzt' : 'Automatisch'}</div>
         </div>
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Korrektur Überstd.</div>
-          <div class="text-xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5">${fmtHours(s.corr, true)} h</div>
+          <div class="text-[11px] font-bold uppercase text-slate-400">Monat + Korrektur</div>
+          <div class="text-xl font-black mt-0.5 ${s.monthSaldo >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtHours(s.monthSaldo, true)} h</div>
+          <div class="text-[11px] text-slate-400 font-semibold">Diff ${fmtHours(s.rawDiff, true)} · Korr ${fmtHours(s.corr, true)}</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Monats-Saldo</div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border-2 border-brand-500/40 dark:border-brand-500/40 shadow-sm">
+          <div class="text-[11px] font-bold uppercase text-brand-700 dark:text-brand-300">Überstunden-Konto</div>
           <div class="text-xl font-black mt-0.5 ${s.saldo >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtHours(s.saldo, true)} h</div>
+          <div class="text-[11px] text-slate-400 font-semibold">Übertrag in Folgemonat</div>
         </div>
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm col-span-2 lg:col-span-1">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Urlaub / Krank</div>
-          <div class="text-xl font-black text-slate-900 dark:text-white mt-0.5">${s.urlaub} / ${s.krank} <span class="text-xs font-bold text-slate-400">Tg.</span></div>
+          <div class="text-[11px] font-bold uppercase text-purple-600 dark:text-purple-400">Resturlaub ${tsYear}</div>
+          <div class="text-xl font-black ${v.remaining < 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'} mt-0.5">${fmtDays(v.remaining)} <span class="text-xs font-bold text-slate-400">Tg.</span></div>
+          <div class="text-[11px] text-slate-400 font-semibold">${fmtDays(v.used)}/${fmtDays(v.total)} Tg. • Krank: ${s.krank}</div>
         </div>
       `;
 
@@ -2554,34 +2874,28 @@ function doGet(e) {
         const iso = toISODate(dateObj);
         const isWe = dateObj.getDay() === 0 || dateObj.getDay() === 6;
         const isToday = iso === todayIso;
-        const e = store.entries[iso];
-        const p = getEffectivePlan(empId, iso);
+        const m = calcDayMetrics(empId, iso);
+        const pDesc = describePlan(m.p, iso);
 
-        const hIst = calcEntryHours(e);
-        const hPlan = calcPlanHours(p, iso);
-        const diff = Math.round((hIst - hPlan) * 100) / 100;
-        const pDesc = describePlan(p, iso);
+        const blocksText = m.e && Array.isArray(m.e.blocks) && m.e.blocks.length
+          ? m.e.blocks.map(b => `${b.in || '--'}–${b.out || '--'}`).join(' &nbsp;|&nbsp; ')
+          : (m.credited ? `<span class="text-xs italic text-slate-400">Gutschrift (${escapeHTML(m.creditReason)})</span>` : '<span class="text-slate-400">—</span>');
 
-        const blocksText = e && Array.isArray(e.blocks) && e.blocks.length
-          ? e.blocks.map(b => `${b.in || '--'}–${b.out || '--'}`).join(' &nbsp;|&nbsp; ')
-          : '<span class="text-slate-400">—</span>';
-
-        const st = (e && e.status) ? e.status : 'WORK';
-        const stBadge = st !== 'WORK'
-          ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${STATUS_META[st].badge}">${STATUS_META[st].label}</span>`
-          : '';
-        const noteHtml = e && e.note ? `<span class="text-xs text-slate-500 ml-1">${escapeHTML(e.note)}</span>` : '';
+        const badges = [];
+        if (m.hol) badges.push(`<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">🎉 ${escapeHTML(m.hol)}</span>`);
+        if (m.status !== 'WORK') badges.push(`<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${STATUS_META[m.status].badge}">${STATUS_META[m.status].label}</span>`);
+        const noteHtml = m.e && m.e.note ? `<span class="text-xs text-slate-500 ml-1">${escapeHTML(m.e.note)}</span>` : '';
 
         const tr = document.createElement('tr');
-        tr.className = `cursor-pointer hover:bg-brand-50/50 dark:hover:bg-slate-800/50 transition ${isToday ? 'bg-brand-50/60 dark:bg-brand-900/20' : (isWe ? 'bg-slate-50/70 dark:bg-slate-900/40' : '')}`;
+        tr.className = `cursor-pointer hover:bg-brand-50/50 dark:hover:bg-slate-800/50 transition ${isToday ? 'bg-brand-50/60 dark:bg-brand-900/20' : (m.hol ? 'bg-amber-50/50 dark:bg-amber-950/20' : (isWe ? 'bg-slate-50/70 dark:bg-slate-900/40' : ''))}`;
         tr.innerHTML = `
-          <td class="py-2.5 px-4 font-bold whitespace-nowrap">${WD_SHORT[dateObj.getDay()]}, ${String(d).padStart(2, '0')}.${String(tsMonth + 1).padStart(2, '0')}.</td>
+          <td class="py-2.5 px-4 font-bold whitespace-nowrap">${WD_SHORT[dateObj.getDay()]}, ${String(d).padStart(2, '0')}.${String(tsMonth + 1).padStart(2, '0')}.${m.hol ? ' <span class="text-amber-500">★</span>' : ''}</td>
           <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${pDesc.cls}">${escapeHTML(pDesc.short)}</span></td>
           <td class="py-2.5 px-3 font-mono text-xs font-semibold">${blocksText}</td>
-          <td class="py-2.5 px-3">${stBadge}${noteHtml}</td>
-          <td class="py-2.5 px-3 text-right font-mono font-extrabold">${hIst > 0 ? fmtHours(hIst) : ''}</td>
-          <td class="py-2.5 px-3 text-right font-mono text-slate-500">${hPlan > 0 ? fmtHours(hPlan) : ''}</td>
-          <td class="py-2.5 px-3 text-right font-mono font-bold ${diff > 0 ? 'text-emerald-600' : (diff < 0 ? 'text-rose-600' : 'text-slate-300')}">${(hIst > 0 || hPlan > 0) ? fmtHours(diff, true) : ''}</td>
+          <td class="py-2.5 px-3"><div class="flex flex-wrap items-center gap-1">${badges.join('')}${noteHtml}</div></td>
+          <td class="py-2.5 px-3 text-right font-mono ${m.credited ? 'text-slate-400 font-semibold' : 'font-extrabold'}">${m.ist > 0 ? fmtHours(m.ist) : ''}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-slate-500">${m.plan > 0 ? fmtHours(m.plan) : ''}</td>
+          <td class="py-2.5 px-3 text-right font-mono font-bold ${m.diff > 0 ? 'text-emerald-600' : (m.diff < 0 ? 'text-rose-600' : 'text-slate-300')}">${(m.countsForOvertime && (m.ist > 0 || m.plan > 0)) ? fmtHours(m.diff, true) : ''}</td>
           <td class="py-2.5 px-3 text-right text-slate-400">✏️</td>
         `;
         tr.addEventListener('click', () => openEntryEditModal(empId, iso));
@@ -2597,10 +2911,10 @@ function doGet(e) {
           <td></td>
         </tr>
         <tr class="text-xs border-t border-slate-200 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800">
-          <td colspan="4" class="py-2.5 px-4 text-indigo-700 dark:text-indigo-300">
-            Inkl. Korrektur Überstunden (${fmtHours(s.corr, true)} h)${s.corrNote ? ` – ${escapeHTML(s.corrNote)}` : ''}
+          <td colspan="4" class="py-2.5 px-4 text-slate-600 dark:text-slate-300">
+            Übertrag Vormonat (${fmtHours(s.prevSaldo, true)} h) + Monat (${fmtHours(s.rawDiff, true)} h) + Korrektur (${fmtHours(s.corr, true)} h${s.corrNote ? ' – ' + escapeHTML(s.corrNote) : ''})
           </td>
-          <td colspan="2" class="py-2.5 px-3 text-right text-slate-500">Monats-Saldo:</td>
+          <td colspan="2" class="py-2.5 px-3 text-right text-brand-700 dark:text-brand-300 font-extrabold">Neues Konto:</td>
           <td class="py-2.5 px-3 text-right font-mono text-sm font-black ${s.saldo >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtHours(s.saldo, true)} h</td>
           <td></td>
         </tr>
@@ -2817,9 +3131,11 @@ function doGet(e) {
       const empList = document.getElementById('settings-emp-list');
       empList.innerHTML = '';
       if (settingsDB.employees.length === 0) {
-        empList.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-xs text-slate-400 italic">Noch keine Mitarbeiterinnen angelegt.</td></tr>';
+        empList.innerHTML = '<tr><td colspan="5" class="py-4 px-3 text-xs text-slate-400 italic">Noch keine Mitarbeiterinnen angelegt.</td></tr>';
       }
+      const curYear = new Date().getFullYear();
       settingsDB.employees.forEach(emp => {
+        const vSum = getVacationSummaryForEmployee(emp.id, curYear);
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50/70 dark:hover:bg-slate-800/30';
         tr.innerHTML = `
@@ -2831,6 +3147,7 @@ function doGet(e) {
           </td>
           <td class="py-2.5 px-3 font-mono text-xs font-bold text-slate-500">${escapeHTML(emp.short || '')}</td>
           <td class="py-2.5 px-3 text-xs font-semibold text-slate-500">${emp.weeklyHours ? emp.weeklyHours + ' Std./Wo' : 'Flexibel'}</td>
+          <td class="py-2.5 px-3 text-xs font-semibold text-purple-700 dark:text-purple-300">${fmtDays(emp.vacationDays ?? 30)} Tg. <span class="text-slate-400 font-normal">(Rest ${fmtDays(vSum.remaining)})</span></td>
           <td class="py-2.5 px-3 text-right">
             <button type="button" data-edit-emp="${emp.id}" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">✏️</button>
             <button type="button" data-del-emp="${emp.id}" class="w-8 h-8 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/30 text-xs text-rose-500">🗑️</button>
@@ -2847,6 +3164,7 @@ function doGet(e) {
           document.getElementById('edit-emp-name').value = emp.name;
           document.getElementById('edit-emp-short').value = emp.short || '';
           document.getElementById('edit-emp-hours').value = emp.weeklyHours || '';
+          document.getElementById('edit-emp-vac').value = emp.vacationDays ?? 30;
           document.getElementById('edit-emp-color').value = emp.color || '#0d9488';
           document.getElementById('modal-edit-emp').classList.remove('hidden');
         });
@@ -2920,7 +3238,7 @@ function doGet(e) {
           const p = getEffectivePlan(emp.id, iso);
           const desc = describePlan(p, iso);
           sumH += calcPlanHours(p, iso);
-          if (p && (p.status || 'WORK') === 'WORK') {
+          if (p && (p.status || 'WORK') === 'WORK' && !isHoliday(iso)) {
             if (p.morning || p.customStart) mCnt[idx]++;
             if (p.afternoon) aCnt[idx]++;
           }
@@ -2941,7 +3259,10 @@ function doGet(e) {
           <thead>
             <tr>
               <th style="width:18%;">Mitarbeiterin</th>
-              ${days.map(d => `<th style="text-align:center;">${WD_SHORT[d.getDay()]} ${formatShortDate(d)}</th>`).join('')}
+              ${days.map(d => {
+                const hol = isHoliday(toISODate(d));
+                return `<th style="text-align:center;">${WD_SHORT[d.getDay()]} ${formatShortDate(d)}${hol ? `<br><span style="font-size:9px;font-weight:600;">${escapeHTML(hol)}</span>` : ''}</th>`;
+              }).join('')}
               <th style="text-align:right;width:9%;">Summe</th>
             </tr>
           </thead>
@@ -2959,37 +3280,33 @@ function doGet(e) {
     }
 
     function buildSingleEmployeeTimesheetHTML(emp, year, month, pageBreak = false) {
-      const store = ensureEmpStore(emp.id);
       const s = getMonthlySummaryForEmployee(emp.id, year, month);
+      const v = getVacationSummaryForEmployee(emp.id, year);
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       let rows = '';
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dateObj = new Date(year, month, d);
         const iso = toISODate(dateObj);
-        const e = store.entries[iso];
-        const p = getEffectivePlan(emp.id, iso);
-        const hIst = calcEntryHours(e);
-        const hPlan = calcPlanHours(p, iso);
-        const diff = Math.round((hIst - hPlan) * 100) / 100;
-        const pDesc = describePlan(p, iso);
-        const b1 = e && e.blocks && e.blocks[0] ? `${e.blocks[0].in || '--'} – ${e.blocks[0].out || '--'}` : '';
-        const b2 = e && e.blocks && e.blocks[1] ? `${e.blocks[1].in || '--'} – ${e.blocks[1].out || '--'}` : '';
-        const extra = e && e.blocks && e.blocks.length > 2 ? e.blocks.slice(2).map(b => `${b.in || '--'}–${b.out || '--'}`).join(', ') : '';
-        const st = e && e.status && e.status !== 'WORK' ? STATUS_META[e.status].label : '';
-        const note = [st, extra, e && e.note ? e.note : ''].filter(Boolean).join(' · ');
+        const m = calcDayMetrics(emp.id, iso);
+        const pDesc = describePlan(m.p, iso);
+        const b1 = m.e && m.e.blocks && m.e.blocks[0] ? `${m.e.blocks[0].in || '--'} – ${m.e.blocks[0].out || '--'}` : (m.credited ? `Gutschrift` : '');
+        const b2 = m.e && m.e.blocks && m.e.blocks[1] ? `${m.e.blocks[1].in || '--'} – ${m.e.blocks[1].out || '--'}` : '';
+        const extra = m.e && m.e.blocks && m.e.blocks.length > 2 ? m.e.blocks.slice(2).map(b => `${b.in || '--'}–${b.out || '--'}`).join(', ') : '';
+        const st = m.status !== 'WORK' ? STATUS_META[m.status].label : '';
+        const note = [m.hol ? `Feiertag (${m.hol})` : '', st, extra, m.e && m.e.note ? m.e.note : ''].filter(Boolean).join(' · ');
         const isWe = dateObj.getDay() === 0 || dateObj.getDay() === 6;
 
         rows += `
-          <tr style="${isWe ? 'background:#f8fafc;' : ''}">
+          <tr style="${m.hol ? 'background:#fffbeb;' : (isWe ? 'background:#f8fafc;' : '')}">
             <td><strong>${WD_SHORT[dateObj.getDay()]}</strong>, ${String(d).padStart(2, '0')}.${String(month + 1).padStart(2, '0')}.</td>
             <td>${escapeHTML(pDesc.text)}</td>
             <td style="font-family:monospace;">${escapeHTML(b1)}</td>
             <td style="font-family:monospace;">${escapeHTML(b2)}</td>
             <td>${escapeHTML(note)}</td>
-            <td style="text-align:right;font-family:monospace;"><strong>${hIst > 0 ? fmtHours(hIst) : ''}</strong></td>
-            <td style="text-align:right;font-family:monospace;">${hPlan > 0 ? fmtHours(hPlan) : ''}</td>
-            <td style="text-align:right;font-family:monospace;">${(hIst > 0 || hPlan > 0) ? fmtHours(diff, true) : ''}</td>
+            <td style="text-align:right;font-family:monospace;"><strong>${m.ist > 0 ? fmtHours(m.ist) : ''}</strong></td>
+            <td style="text-align:right;font-family:monospace;">${m.plan > 0 ? fmtHours(m.plan) : ''}</td>
+            <td style="text-align:right;font-family:monospace;">${(m.countsForOvertime && (m.ist > 0 || m.plan > 0)) ? fmtHours(m.diff, true) : ''}</td>
           </tr>
         `;
       }
@@ -3003,7 +3320,7 @@ function doGet(e) {
             </div>
             <div style="text-align:right;">
               <div style="font-size:13px;font-weight:800;">${MONTH_NAMES[month]} ${year}</div>
-              <div style="font-size:10px;color:#64748b;">Ist: ${fmtHours(s.ist)} h | Plan: ${fmtHours(s.plan)} h | Korrektur: ${fmtHours(s.corr, true)} h | Saldo: ${fmtHours(s.saldo, true)} h</div>
+              <div style="font-size:10px;color:#64748b;">Überstd.-Konto: <strong>${fmtHours(s.saldo, true)} h</strong> | Resturlaub ${year}: <strong>${fmtDays(v.remaining)} Tg.</strong> (${fmtDays(v.used)}/${fmtDays(v.total)})</div>
             </div>
           </div>
 
@@ -3023,13 +3340,13 @@ function doGet(e) {
             <tbody>${rows}</tbody>
             <tfoot>
               <tr>
-                <th colspan="5">Monatssumme (Urlaub: ${s.urlaub} Tg. · Krank: ${s.krank} Tg.)</th>
+                <th colspan="5">Monatssumme (Urlaub Monat: ${s.urlaub} Tg. · Krank: ${s.krank} Tg. · Resturlaub ${year}: ${fmtDays(v.remaining)} Tg.)</th>
                 <th style="text-align:right;">${fmtHours(s.ist)} h</th>
                 <th style="text-align:right;">${fmtHours(s.plan)} h</th>
                 <th style="text-align:right;">${fmtHours(s.rawDiff, true)} h</th>
               </tr>
               <tr>
-                <th colspan="7">Korrektur Überstunden (${fmtHours(s.corr, true)} h${s.corrNote ? ' – ' + escapeHTML(s.corrNote) : ''}) → Monats-Saldo</th>
+                <th colspan="7">Übertrag Vormonat (${fmtHours(s.prevSaldo, true)} h) + Monat (${fmtHours(s.rawDiff, true)} h) + Korrektur (${fmtHours(s.corr, true)} h${s.corrNote ? ' – ' + escapeHTML(s.corrNote) : ''}) → Neues Überstunden-Konto</th>
                 <th style="text-align:right;">${fmtHours(s.saldo, true)} h</th>
               </tr>
             </tfoot>
@@ -3051,19 +3368,20 @@ function doGet(e) {
 
     function printAllTimesheets() {
       if (settingsDB.employees.length === 0) return;
-      let totalIst = 0, totalPlan = 0, totalCorr = 0, totalSaldo = 0;
+      let totalIst = 0, totalPlan = 0, totalPrev = 0, totalCorr = 0, totalSaldo = 0;
       const summaryRows = settingsDB.employees.map(emp => {
         const s = getMonthlySummaryForEmployee(emp.id, tsYear, tsMonth);
-        totalIst += s.ist; totalPlan += s.plan; totalCorr += s.corr; totalSaldo += s.saldo;
+        const v = getVacationSummaryForEmployee(emp.id, tsYear);
+        totalIst += s.ist; totalPlan += s.plan; totalPrev += s.prevSaldo; totalCorr += s.corr; totalSaldo += s.saldo;
         return `
           <tr>
             <td><strong>${escapeHTML(emp.name)}</strong></td>
-            <td style="text-align:center;">${s.workDays}</td>
             <td style="text-align:right;font-family:monospace;"><strong>${fmtHours(s.ist)} h</strong></td>
             <td style="text-align:right;font-family:monospace;">${fmtHours(s.plan)} h</td>
+            <td style="text-align:right;font-family:monospace;">${fmtHours(s.prevSaldo, true)} h</td>
             <td style="text-align:right;font-family:monospace;">${fmtHours(s.corr, true)} h</td>
             <td style="text-align:right;font-family:monospace;"><strong>${fmtHours(s.saldo, true)} h</strong></td>
-            <td style="text-align:center;">${s.urlaub} / ${s.krank}</td>
+            <td style="text-align:center;">${fmtDays(v.remaining)} Tg. (${fmtDays(v.used)}/${fmtDays(v.total)})</td>
           </tr>
         `;
       }).join('');
@@ -3081,21 +3399,21 @@ function doGet(e) {
             <thead>
               <tr>
                 <th>Mitarbeiterin</th>
-                <th style="text-align:center;">Tage</th>
                 <th style="text-align:right;">Ist-Std.</th>
                 <th style="text-align:right;">Plan-Std.</th>
+                <th style="text-align:right;">Übertrag</th>
                 <th style="text-align:right;">Korrektur</th>
-                <th style="text-align:right;">Monats-Saldo</th>
-                <th style="text-align:center;">U / K (Tg.)</th>
+                <th style="text-align:right;">Überstd.-Konto</th>
+                <th style="text-align:center;">Resturlaub ${tsYear}</th>
               </tr>
             </thead>
             <tbody>${summaryRows}</tbody>
             <tfoot>
               <tr>
                 <th>Gesamt Team</th>
-                <th></th>
                 <th style="text-align:right;">${fmtHours(totalIst)} h</th>
                 <th style="text-align:right;">${fmtHours(totalPlan)} h</th>
+                <th style="text-align:right;">${fmtHours(totalPrev, true)} h</th>
                 <th style="text-align:right;">${fmtHours(totalCorr, true)} h</th>
                 <th style="text-align:right;">${fmtHours(totalSaldo, true)} h</th>
                 <th></th>
@@ -3116,26 +3434,26 @@ function doGet(e) {
       const targetEmps = tsSelectedEmpFilter === 'ALL'
         ? settingsDB.employees
         : settingsDB.employees.filter(e => e.id === tsSelectedEmpFilter);
-      const rows = [['Mitarbeiterin', 'Datum', 'Plan', 'Block 1', 'Block 2', 'Status', 'Ist (h)', 'Plan (h)', 'Diff (h)', 'Korrektur Monat (h)', 'Notiz']];
+      const rows = [['Mitarbeiterin', 'Datum', 'Feiertag', 'Plan', 'Block 1', 'Block 2', 'Status', 'Ist (h)', 'Plan (h)', 'Diff (h)', 'Übertrag (h)', 'Korrektur (h)', 'Konto (h)', 'Resturlaub (Tg)', 'Notiz']];
       const daysInMonth = new Date(tsYear, tsMonth + 1, 0).getDate();
 
       targetEmps.forEach(emp => {
-        const store = ensureEmpStore(emp.id);
         const s = getMonthlySummaryForEmployee(emp.id, tsYear, tsMonth);
+        const v = getVacationSummaryForEmployee(emp.id, tsYear);
         for (let d = 1; d <= daysInMonth; d++) {
           const iso = toISODate(new Date(tsYear, tsMonth, d));
-          const e = store.entries[iso];
-          const p = getEffectivePlan(emp.id, iso);
-          const hIst = calcEntryHours(e);
-          const hPlan = calcPlanHours(p, iso);
-          const b1 = e && e.blocks && e.blocks[0] ? `${e.blocks[0].in || ''}-${e.blocks[0].out || ''}` : '';
-          const b2 = e && e.blocks && e.blocks[1] ? `${e.blocks[1].in || ''}-${e.blocks[1].out || ''}` : '';
+          const m = calcDayMetrics(emp.id, iso);
+          const b1 = m.e && m.e.blocks && m.e.blocks[0] ? `${m.e.blocks[0].in || ''}-${m.e.blocks[0].out || ''}` : '';
+          const b2 = m.e && m.e.blocks && m.e.blocks[1] ? `${m.e.blocks[1].in || ''}-${m.e.blocks[1].out || ''}` : '';
           rows.push([
-            emp.name, iso, describePlan(p, iso).text, b1, b2,
-            e && e.status ? STATUS_META[e.status].label : '',
-            fmtHours(hIst), fmtHours(hPlan), fmtHours(hIst - hPlan),
+            emp.name, iso, m.hol || '', describePlan(m.p, iso).text, b1, b2,
+            m.status !== 'WORK' ? STATUS_META[m.status].label : '',
+            fmtHours(m.ist), fmtHours(m.plan), fmtHours(m.diff),
+            d === 1 ? fmtHours(s.prevSaldo) : '',
             d === 1 ? fmtHours(s.corr) : '',
-            (e && e.note ? e.note : '').replace(/;/g, ',')
+            d === 1 ? fmtHours(s.saldo) : '',
+            d === 1 ? fmtDays(v.remaining) : '',
+            (m.e && m.e.note ? m.e.note : '').replace(/;/g, ',')
           ]);
         }
       });
@@ -3340,20 +3658,61 @@ function doGet(e) {
       document.getElementById('btn-print-ts-all').addEventListener('click', printAllTimesheets);
       document.getElementById('btn-export-month-csv').addEventListener('click', exportMonthCSV);
 
-      // Korrektur Überstunden speichern (je Monat & Mitarbeiterin)
+      // Übertrag & Korrektur Überstunden speichern (je Monat & Mitarbeiterin)
       document.getElementById('btn-save-ts-corr').addEventListener('click', () => {
         if (tsSelectedEmpFilter === 'ALL') return;
         const store = ensureEmpStore(tsSelectedEmpFilter);
         const ym = `${tsYear}-${String(tsMonth + 1).padStart(2, '0')}`;
+        const prevInp = document.getElementById('ts-prev-saldo-input');
+        const autoPrev = parseFloat(prevInp.dataset.autoVal) || 0;
+        const prevValRaw = prevInp.value.trim();
+        const prevValNum = parseGermanNumber(prevValRaw);
+        const manualPrev = prevValRaw !== '' && Math.abs(prevValNum - autoPrev) > 0.005;
+
         const corrVal = parseGermanNumber(document.getElementById('ts-corr-input').value);
         const corrNote = document.getElementById('ts-corr-note').value.trim();
 
-        if (corrVal === 0 && !corrNote) delete store.months[ym];
-        else store.months[ym] = { corr: corrVal, corrNote };
+        if (!manualPrev && corrVal === 0 && !corrNote) {
+          delete store.months[ym];
+        } else {
+          store.months[ym] = {
+            corr: corrVal,
+            corrNote,
+            manualPrev,
+            prevVal: manualPrev ? prevValNum : 0
+          };
+        }
 
         saveEmployeeAndSync(tsSelectedEmpFilter, true);
         renderTimesheetsView();
-        showToast(`Korrektur (${fmtHours(corrVal, true)} h) für ${MONTH_NAMES[tsMonth]} gespeichert`);
+        showToast(`Überstunden für ${MONTH_NAMES[tsMonth]} gespeichert`);
+      });
+
+      document.getElementById('btn-reset-ts-prev').addEventListener('click', () => {
+        if (tsSelectedEmpFilter === 'ALL') return;
+        const store = ensureEmpStore(tsSelectedEmpFilter);
+        const ym = `${tsYear}-${String(tsMonth + 1).padStart(2, '0')}`;
+        if (store.months[ym]) {
+          store.months[ym].manualPrev = false;
+          store.months[ym].prevVal = 0;
+          if (!store.months[ym].corr && !store.months[ym].corrNote) delete store.months[ym];
+        }
+        saveEmployeeAndSync(tsSelectedEmpFilter, true);
+        renderTimesheetsView();
+        showToast('Übertrag wieder automatisch aus Vormonat');
+      });
+
+      // Urlaubskonto (Jahresanspruch & Rest Vorjahr) speichern
+      document.getElementById('btn-save-ts-vac').addEventListener('click', () => {
+        if (tsSelectedEmpFilter === 'ALL') return;
+        const store = ensureEmpStore(tsSelectedEmpFilter);
+        const yStr = String(tsYear);
+        const base = parseGermanNumber(document.getElementById('ts-vac-base-input').value);
+        const carryOver = parseGermanNumber(document.getElementById('ts-vac-carry-input').value);
+        store.vacation[yStr] = { base, carryOver };
+        saveEmployeeAndSync(tsSelectedEmpFilter, true);
+        renderTimesheetsView();
+        showToast(`Urlaubskonto ${tsYear} gespeichert`);
       });
 
       // Modal: Zeiteintrag bearbeiten
@@ -3442,16 +3801,19 @@ function doGet(e) {
         if (!name) { showToast('Bitte Namen eingeben', 'error'); return; }
         const short = (document.getElementById('new-emp-short').value.trim() || name.split(' ').map(w => w[0]).join('').slice(0, 2)).toUpperCase();
         const weeklyHours = parseFloat(document.getElementById('new-emp-hours').value) || 0;
+        const vacRaw = document.getElementById('new-emp-vac').value;
+        const vacationDays = vacRaw !== '' ? parseGermanNumber(vacRaw) : 30;
         const color = document.getElementById('new-emp-color').value || '#0d9488';
         const id = 'emp_' + Date.now();
 
-        settingsDB.employees.push({ id, name, short, color, weeklyHours });
+        settingsDB.employees.push({ id, name, short, color, weeklyHours, vacationDays });
         saveSettingsAndSync(true);
         if (!activeUserId) setActiveUser(id);
 
         document.getElementById('new-emp-name').value = '';
         document.getElementById('new-emp-short').value = '';
         document.getElementById('new-emp-hours').value = '';
+        document.getElementById('new-emp-vac').value = '30';
         renderSettingsView();
         showToast(`${name} angelegt`);
       });
@@ -3464,6 +3826,8 @@ function doGet(e) {
         emp.name = document.getElementById('edit-emp-name').value.trim() || emp.name;
         emp.short = document.getElementById('edit-emp-short').value.trim().toUpperCase() || emp.short;
         emp.weeklyHours = parseFloat(document.getElementById('edit-emp-hours').value) || 0;
+        const vacVal = document.getElementById('edit-emp-vac').value;
+        emp.vacationDays = vacVal !== '' ? parseGermanNumber(vacVal) : 30;
         emp.color = document.getElementById('edit-emp-color').value || '#0d9488';
         saveSettingsAndSync(true);
         document.getElementById('modal-edit-emp').classList.add('hidden');
