@@ -1,1 +1,18 @@
-
+{
+  "id": "schicht/praxiszeit/",
+  "name": "PraxisZeit – Zeiterfassung & Plan",
+  "short_name": "PraxisZeit",
+  "start_url": "/schicht/praxiszeit/index.html?app=praxiszeit",
+  "scope": "/schicht/praxiszeit/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
