@@ -1,1 +1,3111 @@
+<!DOCTYPE html>
+<html lang="de" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>PraxisZeit – Zeiterfassung & Einsatzplan</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style id="print-page-style">@page { size: A4 portrait; margin: 12mm; }</style>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html.light { color-scheme: light !important; }
+    html.dark { color-scheme: dark !important; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
+    /* Custom Scrollbar für Desktop */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+
+    /* Druck-Stylesheet */
+    #print-area { display: none; }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body > *:not(#print-area) { display: none !important; }
+      #print-area {
+        display: block !important;
+        width: 100% !important;
+        font-size: 11px !important;
+        color: #0f172a !important;
+      }
+      .print-page-break { page-break-after: always; break-after: page; }
+      .print-avoid-break { page-break-inside: avoid; break-inside: avoid; }
+      table.print-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+      table.print-table th, table.print-table td {
+        border: 1px solid #cbd5e1;
+        padding: 4px 6px;
+        text-align: left;
+      }
+      table.print-table th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: 700;
+      }
+      .print-badge {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 2px 5px;
+        border-radius: 4px;
+        font-weight: 700;
+        display: inline-block;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- UPDATE BANNER -->
+  <div id="update-banner" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 w-11/12 max-w-sm bg-brand-600 text-white p-3.5 rounded-2xl shadow-2xl z-[100] hidden flex-col items-center gap-2 border border-brand-200/40">
+    <span class="text-sm font-bold text-center">Neue Version von PraxisZeit verfügbar</span>
+    <button type="button" id="btn-apply-update" class="w-full py-2 bg-white text-brand-700 font-extrabold rounded-xl text-xs active:scale-95 transition">
+      Jetzt aktualisieren
+    </button>
+  </div>
+
+  <!-- TOAST MELDUNG -->
+  <div id="toast" class="fixed top-4 right-4 z-[95] hidden max-w-xs px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold transition-all border"></div>
+
+  <!-- ========================================================= -->
+  <!-- HAUPT-LAYOUT (Sidebar Desktop + Top/Bottom Bar Mobil)     -->
+  <!-- ========================================================= -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- DESKTOP SIDEBAR (ab 1024px / ideal für 1080p) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-30">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center font-black text-lg shadow-md">P</div>
+          <div class="min-w-0">
+            <div id="sidebar-practice-name" class="font-extrabold text-base truncate text-slate-900 dark:text-white">PraxisZeit</div>
+            <div class="text-[11px] text-slate-400 font-medium">Zeit- & Einsatzplan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aktive Benutzerin Karte -->
+      <div class="p-4 border-b border-slate-100 dark:border-slate-800">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Angemeldet auf diesem Gerät</div>
+        <button type="button" id="btn-sidebar-switch-user" class="w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-brand-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition text-left">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="sidebar-user-avatar" class="w-8 h-8 rounded-full bg-brand-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">?</span>
+            <div class="min-w-0">
+              <div id="sidebar-user-name" class="text-sm font-bold truncate">Nicht gewählt</div>
+              <div class="text-[11px] text-brand-600 dark:text-brand-400 font-semibold">Person wechseln</div>
+            </div>
+          </div>
+          <span class="text-slate-400 text-xs">⇄</span>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 p-3 flex flex-col gap-1">
+        <button type="button" data-nav="punch" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition text-left">
+          <span class="text-lg">⏱️</span><span>Stempeln</span>
+        </button>
+        <button type="button" data-nav="plan" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition text-left">
+          <span class="text-lg">🗓️</span><span>Mein Plan</span>
+        </button>
+        <button type="button" data-nav="overview" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition text-left">
+          <span class="text-lg">📊</span><span>Übersicht & Team</span>
+        </button>
+        <button type="button" data-nav="settings" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition text-left">
+          <span class="text-lg">⚙️</span><span>Einstellungen</span>
+        </button>
+      </nav>
+
+      <!-- Sync Footer -->
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
+        <div class="flex items-center justify-between text-xs">
+          <span id="desktop-sync-badge" class="flex items-center gap-1.5 font-semibold text-slate-500 dark:text-slate-400">
+            <span class="w-2 h-2 rounded-full bg-slate-300"></span> Lokal
+          </span>
+          <button type="button" id="btn-desktop-quick-sync" class="text-brand-600 dark:text-brand-400 font-bold hover:underline">Sync ↻</button>
+        </div>
+        <div class="text-[10px] text-slate-400 font-semibold">PraxisZeit v1.0</div>
+      </div>
+    </aside>
+
+    <!-- MOBILER HEADER -->
+    <header class="lg:hidden sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center font-black text-sm shrink-0">P</div>
+        <div class="min-w-0">
+          <div id="mobile-practice-name" class="font-extrabold text-sm leading-tight truncate">PraxisZeit</div>
+          <div id="mobile-sync-status" class="text-[10px] text-slate-400 font-semibold leading-tight">Lokal</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btn-mobile-quick-sync" title="Mit Google Drive abgleichen" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm active:scale-95 transition">↻</button>
+        <button type="button" id="btn-mobile-switch-user" class="flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-900/40 border border-brand-200 dark:border-brand-800 text-xs font-bold text-brand-800 dark:text-brand-200 active:scale-95 transition">
+          <span id="mobile-user-avatar" class="w-6 h-6 rounded-full bg-brand-600 text-white text-[10px] font-extrabold flex items-center justify-center">?</span>
+          <span id="mobile-user-name" class="max-w-[95px] truncate">Wählen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- HAUPTINHALT -->
+    <main class="flex-1 lg:pl-64 pb-24 lg:pb-10">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 pt-4 lg:pt-7">
+
+        <!-- ===================================================== -->
+        <!-- ANSICHT 1: STEMPELN / MEIN TAG                        -->
+        <!-- ===================================================== -->
+        <section id="view-punch" class="flex flex-col gap-5">
+          <!-- Begrüßung & Live-Uhr -->
+          <div class="bg-gradient-to-r from-brand-700 via-brand-600 to-teal-500 text-white rounded-3xl p-5 lg:p-7 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-brand-100">Aktive Mitarbeiterin</div>
+              <h1 class="text-2xl lg:text-3xl font-black tracking-tight mt-0.5">Hallo, <span id="punch-greeting-name">...</span></h1>
+              <div id="punch-today-plan-banner" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold">
+                Kein Plan für heute hinterlegt
+              </div>
+            </div>
+            <div class="flex md:flex-col items-baseline md:items-end justify-between border-t md:border-t-0 border-white/20 pt-3 md:pt-0">
+              <div id="live-clock" class="text-3xl lg:text-4xl font-black tabular-nums tracking-tight">--:--:--</div>
+              <div id="live-date-label" class="text-xs lg:text-sm font-semibold text-brand-100 mt-0.5">--</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- LINKE SPALTE: SCHNELL-STEMPELN -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+              <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Schnell-Buchung (Heute)</span>
+                  <span id="punch-live-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span> Nicht eingestempelt
+                  </span>
+                </div>
+
+                <!-- Großer Kommen / Gehen Button -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                  <button type="button" id="btn-quick-in" class="group relative overflow-hidden py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white shadow-md transition flex items-center justify-between">
+                    <div class="text-left">
+                      <div class="text-base font-extrabold flex items-center gap-2"><span>🟢</span> Jetzt Einbuchen</div>
+                      <div id="hint-round-in" class="text-xs text-emerald-100 font-medium mt-0.5">Gerundet: --:--</div>
+                    </div>
+                    <span class="text-2xl opacity-80 group-hover:translate-x-0.5 transition">→</span>
+                  </button>
+
+                  <button type="button" id="btn-quick-out" class="group relative overflow-hidden py-4 px-5 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white shadow-md transition flex items-center justify-between">
+                    <div class="text-left">
+                      <div class="text-base font-extrabold flex items-center gap-2"><span>🔴</span> Jetzt Ausbuchen</div>
+                      <div id="hint-round-out" class="text-xs text-rose-100 font-medium mt-0.5">Gerundet: --:--</div>
+                    </div>
+                    <span class="text-2xl opacity-80 group-hover:translate-x-0.5 transition">→</span>
+                  </button>
+                </div>
+
+                <div id="rounding-info-strip" class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                  Rundung aktiv: 15-Min-Takt
+                </div>
+
+                <!-- Tages-KPIs -->
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                  <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3 text-center border border-slate-100 dark:border-slate-800">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Ist (Tag)</div>
+                    <div id="punch-kpi-ist" class="text-lg font-black text-slate-900 dark:text-white mt-0.5">0,00 h</div>
+                  </div>
+                  <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3 text-center border border-slate-100 dark:border-slate-800">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Plan (Soll)</div>
+                    <div id="punch-kpi-plan" class="text-lg font-black text-slate-600 dark:text-slate-300 mt-0.5">0,00 h</div>
+                  </div>
+                  <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3 text-center border border-slate-100 dark:border-slate-800">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Differenz</div>
+                    <div id="punch-kpi-diff" class="text-lg font-black text-slate-400 mt-0.5">0,00 h</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Letzte 7 Tage -->
+              <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Letzte 7 Tage (Antippen zum Bearbeiten)</div>
+                <div id="punch-recent-list" class="flex flex-col gap-1.5"></div>
+              </div>
+            </div>
+
+            <!-- RECHTE SPALTE: TAGES-DETAILS & FREIE ZEITBEARBEITUNG -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col gap-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Zeiten bearbeiten</div>
+                  <div id="editor-date-heading" class="text-lg font-black text-slate-900 dark:text-white">--</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btn-day-prev" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm transition">◀</button>
+                  <input type="date" id="editor-date-input" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                  <button type="button" id="btn-day-next" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm transition">▶</button>
+                  <button type="button" id="btn-day-today" class="px-3 py-2 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-bold hover:bg-brand-100 transition">Heute</button>
+                </div>
+              </div>
+
+              <!-- Tagestyp / Status -->
+              <div>
+                <label class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1.5">Tagestyp</label>
+                <div id="editor-status-pills" class="flex flex-wrap gap-1.5">
+                  <button type="button" data-status="WORK" class="status-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition">💼 Arbeit</button>
+                  <button type="button" data-status="URLAUB" class="status-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition">🌴 Urlaub</button>
+                  <button type="button" data-status="KRANK" class="status-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition">🤒 Krank</button>
+                  <button type="button" data-status="FORTBILDUNG" class="status-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition">🎓 Fortbildung</button>
+                  <button type="button" data-status="FREI" class="status-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition">☕ Frei</button>
+                </div>
+              </div>
+
+              <!-- Zeitblöcke (Früh / Nachmittag / Zusatz) -->
+              <div id="editor-blocks-section" class="flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Zeitblöcke (z. B. Vormittag & Nachmittag)</span>
+                  <div class="flex gap-2">
+                    <button type="button" id="btn-fill-from-plan" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">Aus Plan übernehmen</button>
+                    <button type="button" id="btn-add-block" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">+ Block</button>
+                  </div>
+                </div>
+                <div id="editor-blocks-container" class="flex flex-col gap-2"></div>
+              </div>
+
+              <!-- Notiz -->
+              <div>
+                <label for="editor-note" class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">Notiz / Bemerkung</label>
+                <input type="text" id="editor-note" placeholder="z. B. Vertretung, längere Sprechstunde..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+              </div>
+
+              <!-- Speichern & Löschen -->
+              <div class="flex gap-2.5 pt-1">
+                <button type="button" id="btn-save-day" class="flex-1 py-3 px-4 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-extrabold rounded-2xl shadow-sm transition text-sm">
+                  💾 Tag speichern
+                </button>
+                <button type="button" id="btn-clear-day" class="px-4 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-rose-400 text-rose-600 dark:text-rose-400 font-bold rounded-2xl text-sm transition" title="Eintrag löschen">
+                  🗑️
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- ANSICHT 2: EINSATZPLAN (TEILZEIT-FREUNDLICH)          -->
+        <!-- ===================================================== -->
+        <section id="view-plan" class="hidden flex flex-col gap-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 lg:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div>
+              <h1 class="text-xl lg:text-2xl font-black text-slate-900 dark:text-white">Einsatzplan eintragen</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Einfach Früh und/oder Nachmittag antippen – Änderungen werden automatisch gespeichert.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="plan-emp-select" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold"></select>
+              <button type="button" id="btn-plan-copy-prev" class="px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800 text-xs font-extrabold hover:bg-brand-100 transition">
+                📋 Vorwoche kopieren
+              </button>
+            </div>
+          </div>
+
+          <!-- Wochen-Navigation -->
+          <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-plan-week-prev" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm">◀</button>
+              <div class="px-1">
+                <div id="plan-week-title" class="text-sm lg:text-base font-black">KW --</div>
+                <div id="plan-week-range" class="text-xs text-slate-500 dark:text-slate-400">--</div>
+              </div>
+              <button type="button" id="btn-plan-week-next" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm">▶</button>
+              <button type="button" id="btn-plan-week-today" class="ml-1 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700">Diese Woche</button>
+            </div>
+            <div class="flex items-center gap-2 bg-brand-50 dark:bg-brand-900/30 px-3.5 py-2 rounded-xl border border-brand-200/70 dark:border-brand-800">
+              <span class="text-xs font-bold text-brand-700 dark:text-brand-300">Geplante Wochenstunden:</span>
+              <span id="plan-week-total-hours" class="text-base font-black text-brand-800 dark:text-brand-200">0,00 h</span>
+            </div>
+          </div>
+
+          <!-- 7-Tage Karten -->
+          <div id="plan-days-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 gap-3"></div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- ANSICHT 3: ÜBERSICHT (TEAM-WOCHENPLAN + STUNDEN)      -->
+        <!-- ===================================================== -->
+        <section id="view-overview" class="hidden flex flex-col gap-5">
+          <!-- Sub-Tabs -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="inline-flex p-1 bg-slate-200/80 dark:bg-slate-800 rounded-2xl w-full sm:w-auto">
+              <button type="button" id="tab-btn-team-plan" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-extrabold transition">👥 Team-Wochenplan</button>
+              <button type="button" id="tab-btn-timesheets" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-extrabold transition">⏱️ Gestochene Zeiten</button>
+            </div>
+          </div>
+
+          <!-- SUB-TAB A: TEAM WOCHENPLAN -->
+          <div id="subview-team-plan" class="flex flex-col gap-4">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-ov-week-prev" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm">◀</button>
+                <div class="px-1">
+                  <div id="ov-week-title" class="text-sm lg:text-base font-black">KW --</div>
+                  <div id="ov-week-range" class="text-xs text-slate-500 dark:text-slate-400">--</div>
+                </div>
+                <button type="button" id="btn-ov-week-next" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm">▶</button>
+                <button type="button" id="btn-ov-week-today" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Heute</button>
+              </div>
+              <button type="button" id="btn-print-week-plan" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold hover:opacity-90 transition flex items-center gap-2 shadow-sm">
+                <span>🖨️</span> Wochenplan drucken (Alle)
+              </button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[780px]">
+                  <thead id="team-plan-thead" class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400"></thead>
+                  <tbody id="team-plan-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+                  <tfoot id="team-plan-tfoot" class="bg-slate-50/90 dark:bg-slate-800/60 border-t-2 border-slate-200 dark:border-slate-700 text-xs font-bold"></tfoot>
+                </table>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 px-1">Tipp: Auf ein Feld klicken, um den Plan der Mitarbeiterin für diesen Tag direkt anzupassen.</p>
+          </div>
+
+          <!-- SUB-TAB B: GESTOCHENE ZEITEN -->
+          <div id="subview-timesheets" class="hidden flex flex-col gap-4">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="ts-emp-filter" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold"></select>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btn-ts-month-prev" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm">◀</button>
+                  <span id="ts-month-title" class="min-w-[130px] text-center text-sm font-black">--</span>
+                  <button type="button" id="btn-ts-month-next" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm">▶</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-print-ts-single" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm">
+                  <span>🖨️</span> Einzeln drucken
+                </button>
+                <button type="button" id="btn-print-ts-all" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold hover:opacity-90 transition flex items-center gap-1.5 shadow-sm">
+                  <span>🖨️</span> Alle zusammen drucken
+                </button>
+                <button type="button" id="btn-export-month-csv" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                  📥 CSV
+                </button>
+              </div>
+            </div>
+
+            <!-- KPIs -->
+            <div id="ts-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+            <!-- Tabelle (Einzeln oder Alle) -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[680px]">
+                  <thead id="ts-table-thead" class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400"></thead>
+                  <tbody id="ts-table-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+                  <tfoot id="ts-table-tfoot" class="bg-slate-50 dark:bg-slate-800/80 border-t-2 border-slate-200 dark:border-slate-700 text-sm font-extrabold"></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- ANSICHT 4: EINSTELLUNGEN                              -->
+        <!-- ===================================================== -->
+        <section id="view-settings" class="hidden flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-xl lg:text-2xl font-black text-slate-900 dark:text-white">Einstellungen</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Mitarbeiterinnen, Praxiszeiten, 15-Min-Rundung & Google Drive Sync</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+
+            <!-- KARTE 1: AKTIVE BENUTZERIN & ALLGEMEIN -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col gap-4">
+              <h2 class="text-base font-extrabold flex items-center gap-2"><span>👤</span> Gerät & Darstellung</h2>
+
+              <div class="p-3.5 rounded-2xl bg-brand-50/70 dark:bg-brand-900/20 border border-brand-200/70 dark:border-brand-800/60">
+                <label for="setting-active-user" class="text-xs font-extrabold uppercase tracking-wider text-brand-700 dark:text-brand-300 block mb-1.5">Wer benutzt diese App auf diesem Gerät?</label>
+                <select id="setting-active-user" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-brand-300 dark:border-brand-700 text-sm font-bold"></select>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Wird nur lokal auf diesem Gerät gespeichert. Nach dem Cache-Löschen muss der Name erneut gewählt werden.</p>
+              </div>
+
+              <div>
+                <label for="setting-practice-name" class="text-xs font-bold text-slate-500 block mb-1">Praxisname (erscheint auch auf Ausdrucken)</label>
+                <input type="text" id="setting-practice-name" placeholder="z. B. Gemeinschaftspraxis Dr. Muster" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+              </div>
+
+              <div>
+                <label class="text-xs font-bold text-slate-500 block mb-1.5">Farbschema</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" id="theme-light" class="py-2 rounded-xl text-xs font-bold border transition">☀️ Hell</button>
+                  <button type="button" id="theme-dark" class="py-2 rounded-xl text-xs font-bold border transition">🌙 Dunkel</button>
+                  <button type="button" id="theme-system" class="py-2 rounded-xl text-xs font-bold border transition">💻 System</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- KARTE 2: MITARBEITERINNEN VERWALTEN -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col gap-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-extrabold flex items-center gap-2"><span>👩‍⚕️</span> Mitarbeiterinnen</h2>
+                <span id="emp-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">0</span>
+              </div>
+
+              <div id="settings-emp-list" class="flex flex-col gap-2 max-h-64 overflow-y-auto pr-1"></div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col gap-2.5">
+                <div class="text-xs font-extrabold text-slate-500 uppercase">Neue Mitarbeiterin anlegen</div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input type="text" id="new-emp-name" placeholder="Vor- & Nachname" class="sm:col-span-6 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                  <input type="text" id="new-emp-short" maxlength="3" placeholder="Kürzel" class="sm:col-span-3 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold uppercase">
+                  <input type="number" id="new-emp-hours" step="0.5" min="0" max="60" placeholder="Std/Wo" class="sm:col-span-3 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-semibold text-slate-500">Farbe:</span>
+                    <input type="color" id="new-emp-color" value="#0d9488" class="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-0">
+                  </div>
+                  <button type="button" id="btn-add-emp" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs shadow-sm active:scale-95 transition">
+                    + Hinzufügen
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- KARTE 3: PRAXIS-ÖFFNUNGSZEITEN (2 BLÖCKE PRO TAG) -->
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col gap-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-extrabold flex items-center gap-2"><span>🏥</span> Praxis-Öffnungszeiten (Vormittag & Nachmittag)</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Grundlage für die automatische Stundenberechnung im Einsatzplan.</p>
+                </div>
+                <button type="button" id="btn-save-hours" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs shadow-sm active:scale-95 transition">
+                  💾 Öffnungszeiten speichern
+                </button>
+              </div>
+              <div id="settings-hours-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- KARTE 4: RUNDUNGSEINSTELLUNGEN (15-MIN-TAKT) -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col gap-4">
+              <h2 class="text-base font-extrabold flex items-center gap-2"><span>⏲️</span> Rundung beim Ein- & Ausbuchen</h2>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="round-interval" class="text-xs font-bold text-slate-500 block mb-1">Zeittakt</label>
+                  <select id="round-interval" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                    <option value="15">15 Minuten</option>
+                    <option value="10">10 Minuten</option>
+                    <option value="5">5 Minuten</option>
+                    <option value="1">1 Minute (Keine Rundung)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="round-threshold" class="text-xs font-bold text-slate-500 block mb-1">Abrunden bis (Min.)</label>
+                  <input type="number" id="round-threshold" min="0" max="14" value="7" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="round-in-mode" class="text-xs font-bold text-slate-500 block mb-1">Kommen (Einbuchen)</label>
+                  <select id="round-in-mode" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                    <option value="nearest">Kaufmännisch (nach Schwelle)</option>
+                    <option value="down">Immer abrunden</option>
+                    <option value="up">Immer aufrunden</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="round-out-mode" class="text-xs font-bold text-slate-500 block mb-1">Gehen (Ausbuchen)</label>
+                  <select id="round-out-mode" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                    <option value="nearest">Kaufmännisch (nach Schwelle)</option>
+                    <option value="down">Immer abrunden</option>
+                    <option value="up">Immer aufrunden</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="rounding-live-examples" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs flex flex-col gap-1"></div>
+
+              <button type="button" id="btn-save-rounding" class="py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs shadow-sm active:scale-95 transition">
+                💾 Rundung speichern
+              </button>
+            </div>
+
+            <!-- KARTE 5: GOOGLE DRIVE SYNC & LOKALES BACKUP -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col gap-4">
+              <h2 class="text-base font-extrabold flex items-center gap-2"><span>☁️</span> Google Drive Sync & Backup</h2>
+
+              <label class="flex items-center gap-2.5 cursor-pointer text-sm font-bold">
+                <input type="checkbox" id="drive-auto-sync" class="w-4 h-4 accent-teal-600">
+                <span>Automatisch bei Änderungen synchronisieren</span>
+              </label>
+
+              <div>
+                <label for="drive-url-input" class="text-xs font-bold text-slate-500 block mb-1">Google Apps Script Web-App URL (1 Verbindung für alle)</label>
+                <input type="url" id="drive-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs">
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btn-drive-push-all" class="py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs shadow-sm active:scale-95 transition">↑ Alle in Drive senden</button>
+                <button type="button" id="btn-drive-pull-all" class="py-2.5 bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-bold rounded-xl text-xs shadow-sm active:scale-95 transition">↓ Alle aus Drive laden</button>
+              </div>
+              <div id="drive-status-msg" class="hidden text-xs font-bold text-center py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800"></div>
+
+              <!-- Anleitung & Script Generator -->
+              <details class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 p-3">
+                <summary class="text-xs font-extrabold text-brand-700 dark:text-brand-400 cursor-pointer select-none">📖 Google Drive einrichten & Apps Script kopieren</summary>
+                <div class="mt-2.5 text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+                  <p><strong>1.</strong> Öffne <i>script.google.com</i> im Google-Konto der Praxis und klicke auf <strong>Neues Projekt</strong>.</p>
+                  <p><strong>2.</strong> Ersetze den gesamten Inhalt durch das unten kopierte Skript.</p>
+                  <p><strong>3.</strong> Klicke auf <strong>Bereitstellen → Neue Bereitstellung → Web-App</strong>, Zugriff: <strong>Jeder</strong>, und kopiere die Web-App-URL oben ins Feld.</p>
+                  <p class="text-[11px] text-slate-500">Das Skript legt automatisch <code>praxis_settings.json</code> sowie für jede Mitarbeiterin eine eigene Datei <code>mitarbeiter_[id].json</code> an.</p>
+                  <div class="pt-1 flex flex-col gap-2">
+                    <input type="text" id="drive-folder-input" value="AppDaten/PraxisZeit" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-mono text-xs">
+                    <button type="button" id="btn-copy-apps-script" class="w-full py-2.5 bg-slate-900 dark:bg-slate-600 text-white font-bold rounded-xl text-xs active:scale-95 transition">
+                      📋 Apps Script Code kopieren
+                    </button>
+                  </div>
+                </div>
+              </details>
+
+              <!-- Lokales Backup -->
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Lokales Komplett-Backup</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="btn-backup-download" class="py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold rounded-xl text-xs transition">📤 Backup sichern (JSON)</button>
+                  <label class="py-2.5 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-bold rounded-xl text-xs text-center cursor-pointer hover:bg-emerald-100 transition">
+                    📥 Wiederherstellen
+                    <input type="file" id="input-backup-restore" accept=".json,application/json" class="hidden">
+                  </label>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 safe-bottom">
+      <div class="grid grid-cols-4 px-1 py-1.5">
+        <button type="button" data-nav="punch" class="nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold transition">
+          <span class="text-lg leading-none mb-0.5">⏱️</span><span>Stempeln</span>
+        </button>
+        <button type="button" data-nav="plan" class="nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold transition">
+          <span class="text-lg leading-none mb-0.5">🗓️</span><span>Plan</span>
+        </button>
+        <button type="button" data-nav="overview" class="nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold transition">
+          <span class="text-lg leading-none mb-0.5">📊</span><span>Übersicht</span>
+        </button>
+        <button type="button" data-nav="settings" class="nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold transition">
+          <span class="text-lg leading-none mb-0.5">⚙️</span><span>Einstell.</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: WER BENUTZT DIE APP? (GERÄTE-AUSWAHL)              -->
+  <!-- ========================================================= -->
+  <div id="modal-user-select" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-slate-900 dark:text-white">Wer benutzt diese App?</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Wähle deinen Namen – er bleibt auf diesem Gerät gespeichert.</p>
+        </div>
+        <button type="button" id="btn-close-user-modal" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-slate-500 hidden">✕</button>
+      </div>
+
+      <div id="user-select-list" class="grid grid-cols-1 gap-2"></div>
+
+      <!-- Falls noch keine Mitarbeiterinnen angelegt sind -->
+      <div id="user-select-empty-setup" class="hidden flex flex-col gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <p class="text-xs text-slate-600 dark:text-slate-300">Noch keine Daten auf diesem Gerät gefunden. Du kannst entweder bestehende Praxisdaten aus Google Drive laden oder direkt die erste Mitarbeiterin anlegen:</p>
+        <div class="flex flex-col gap-2">
+          <input type="url" id="quick-drive-url" placeholder="Google Apps Script URL (falls schon vorhanden)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs">
+          <button type="button" id="btn-quick-drive-connect" class="py-2.5 bg-slate-800 dark:bg-slate-700 text-white font-bold rounded-xl text-xs">☁️ Praxisdaten aus Google Drive laden</button>
+        </div>
+        <div class="text-center text-[11px] text-slate-400 font-bold">— oder neu starten —</div>
+        <div class="flex gap-2">
+          <input type="text" id="quick-first-emp-name" placeholder="Dein Name (z. B. Lisa Müller)" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+          <button type="button" id="btn-quick-create-emp" class="px-4 py-2 bg-brand-600 text-white font-bold rounded-xl text-xs">Anlegen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: ZEITEINTRAG BEARBEITEN (AUS ÜBERSICHT)             -->
+  <!-- ========================================================= -->
+  <div id="modal-edit-entry" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div>
+          <h3 id="modal-entry-title" class="text-base font-black">Zeiten bearbeiten</h3>
+          <div id="modal-entry-subtitle" class="text-xs text-slate-500"></div>
+        </div>
+        <button type="button" id="btn-close-entry-modal" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-slate-500">✕</button>
+      </div>
+
+      <div>
+        <label class="text-xs font-bold text-slate-500 block mb-1">Tagestyp</label>
+        <select id="modal-entry-status" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+          <option value="WORK">💼 Arbeit</option>
+          <option value="URLAUB">🌴 Urlaub</option>
+          <option value="KRANK">🤒 Krank</option>
+          <option value="FORTBILDUNG">🎓 Fortbildung</option>
+          <option value="FREI">☕ Frei</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-slate-500">Zeitblöcke</span>
+          <button type="button" id="btn-modal-add-block" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">+ Zeitblock</button>
+        </div>
+        <div id="modal-entry-blocks" class="flex flex-col gap-2"></div>
+      </div>
+
+      <div>
+        <label class="text-xs font-bold text-slate-500 block mb-1">Notiz</label>
+        <input type="text" id="modal-entry-note" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="btn-modal-save-entry" class="flex-1 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-extrabold rounded-xl text-sm">💾 Speichern</button>
+        <button type="button" id="btn-modal-delete-entry" class="px-4 py-2.5 bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 font-bold rounded-xl text-sm">🗑️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: TEAM-PLAN ZELLE BEARBEITEN                         -->
+  <!-- ========================================================= -->
+  <div id="modal-edit-plan" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div>
+          <h3 id="modal-plan-title" class="text-base font-black">Plan bearbeiten</h3>
+          <div id="modal-plan-subtitle" class="text-xs text-slate-500"></div>
+        </div>
+        <button type="button" id="btn-close-plan-modal" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-slate-500">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="mp-toggle-morning" class="py-3 px-3 rounded-2xl border-2 text-xs font-extrabold transition flex flex-col items-center gap-0.5">
+          <span>☀️ Früh</span>
+          <span id="mp-morning-hours" class="text-[10px] font-medium opacity-75">--</span>
+        </button>
+        <button type="button" id="mp-toggle-afternoon" class="py-3 px-3 rounded-2xl border-2 text-xs font-extrabold transition flex flex-col items-center gap-0.5">
+          <span>🌤️ Nachmittag</span>
+          <span id="mp-afternoon-hours" class="text-[10px] font-medium opacity-75">--</span>
+        </button>
+      </div>
+
+      <div>
+        <label class="text-xs font-bold text-slate-500 block mb-1">Status</label>
+        <select id="mp-status" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+          <option value="WORK">💼 Normal (Arbeit)</option>
+          <option value="URLAUB">🌴 Urlaub</option>
+          <option value="KRANK">🤒 Krank</option>
+          <option value="FORTBILDUNG">🎓 Fortbildung</option>
+          <option value="FREI">☕ Frei</option>
+        </select>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+        <div class="text-[11px] font-bold text-slate-500 mb-1.5">Optional: Individuelle Zeit (überschreibt Praxiszeiten)</div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="time" id="mp-custom-start" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+          <input type="time" id="mp-custom-end" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+        </div>
+      </div>
+
+      <input type="text" id="mp-note" placeholder="Notiz (optional)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+
+      <button type="button" id="btn-modal-save-plan" class="py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-extrabold rounded-xl text-sm">💾 Plan speichern</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: MITARBEITERIN BEARBEITEN                           -->
+  <!-- ========================================================= -->
+  <div id="modal-edit-emp" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+        <h3 class="text-base font-black">Mitarbeiterin bearbeiten</h3>
+        <button type="button" id="btn-close-edit-emp" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-slate-500">✕</button>
+      </div>
+      <input type="hidden" id="edit-emp-id">
+      <div>
+        <label class="text-xs font-bold text-slate-500 block mb-1">Name</label>
+        <input type="text" id="edit-emp-name" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs font-bold text-slate-500 block mb-1">Kürzel</label>
+          <input type="text" id="edit-emp-short" maxlength="3" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold uppercase">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500 block mb-1">Wochenstd. (Info)</label>
+          <input type="number" step="0.5" id="edit-emp-hours" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="text-xs font-bold text-slate-500">Farbe:</label>
+        <input type="color" id="edit-emp-color" class="w-9 h-9 rounded-lg cursor-pointer bg-transparent border-0">
+      </div>
+      <button type="button" id="btn-save-edit-emp" class="mt-1 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-extrabold rounded-xl text-sm">💾 Speichern</button>
+    </div>
+  </div>
+
+  <!-- DRUCKBEREICH (NUR IM DRUCK SICHTBAR) -->
+  <div id="print-area"></div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT LOGIK                                          -->
+  <!-- ========================================================= -->
+  <script>
+    /********************************************************************
+     * KONSTANTEN & SPEICHER-KEYS
+     ********************************************************************/
+    const STORAGE_KEYS = {
+      SETTINGS: 'praxiszeit_settings_v1',
+      EMPDATA: 'praxiszeit_empdata_v1',
+      ACTIVE_USER: 'praxiszeit_active_user_v1' // Nur lokal auf dem Gerät!
+    };
+
+    const WD_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    const WD_FULL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+    const WD_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Mo bis So
+    const MONTH_NAMES = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+
+    const STATUS_META = {
+      WORK: { label: 'Arbeit', badge: 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300' },
+      URLAUB: { label: 'Urlaub', badge: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' },
+      KRANK: { label: 'Krank', badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300' },
+      FORTBILDUNG: { label: 'Fortbildung', badge: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' },
+      FREI: { label: 'Frei', badge: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400' }
+    };
+
+    function defaultOpeningHours() {
+      return {
+        1: { mOn: true,  mStart: '08:00', mEnd: '12:30', aOn: true,  aStart: '16:00', aEnd: '19:00' }, // Mo
+        2: { mOn: true,  mStart: '08:00', mEnd: '12:30', aOn: true,  aStart: '16:00', aEnd: '19:00' }, // Di
+        3: { mOn: true,  mStart: '08:00', mEnd: '13:00', aOn: false, aStart: '16:00', aEnd: '18:00' }, // Mi
+        4: { mOn: true,  mStart: '08:00', mEnd: '12:30', aOn: true,  aStart: '16:00', aEnd: '19:00' }, // Do
+        5: { mOn: true,  mStart: '08:00', mEnd: '13:00', aOn: false, aStart: '16:00', aEnd: '18:00' }, // Fr
+        6: { mOn: false, mStart: '09:00', mEnd: '12:00', aOn: false, aStart: '14:00', aEnd: '16:00' }, // Sa
+        0: { mOn: false, mStart: '09:00', mEnd: '12:00', aOn: false, aStart: '14:00', aEnd: '16:00' }  // So
+      };
+    }
+
+    function defaultSettings() {
+      return {
+        practiceName: 'Unsere Praxis',
+        theme: 'system',
+        driveUrl: '',
+        driveAuto: false,
+        driveFolder: 'AppDaten/PraxisZeit',
+        rounding: {
+          interval: 15,
+          threshold: 7,
+          inMode: 'nearest',
+          outMode: 'nearest'
+        },
+        hours: defaultOpeningHours(),
+        employees: [],
+        updatedAt: ''
+      };
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    let settingsDB = Object.assign(defaultSettings(), loadJSON(STORAGE_KEYS.SETTINGS, {}));
+    if (!settingsDB.hours) settingsDB.hours = defaultOpeningHours();
+    if (!settingsDB.rounding) settingsDB.rounding = defaultSettings().rounding;
+    if (!Array.isArray(settingsDB.employees)) settingsDB.employees = [];
+
+    let empDataDB = loadJSON(STORAGE_KEYS.EMPDATA, {});
+    let activeUserId = localStorage.getItem(STORAGE_KEYS.ACTIVE_USER) || '';
+
+    // UI-State
+    let currentView = 'punch';
+    let currentOverviewTab = 'team-plan';
+    let selectedPunchDate = toISODate(new Date());
+    let punchDraft = null;
+    let planMondayDate = getMondayOf(new Date());
+    let planSelectedEmpId = '';
+    let ovMondayDate = getMondayOf(new Date());
+    let tsYear = new Date().getFullYear();
+    let tsMonth = new Date().getMonth();
+    let tsSelectedEmpFilter = 'ALL';
+
+    /********************************************************************
+     * HILFSFUNKTIONEN (DATUM, ZEIT, RUNDUNG, BERECHNUNG)
+     ********************************************************************/
+    function escapeHTML(str) {
+      return str ? String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])) : '';
+    }
+
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      el.className = `fixed top-4 right-4 z-[95] max-w-xs px-4 py-3 rounded-2xl shadow-xl text-sm font-bold border ${styles[type] || styles.info}`;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function toISODate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function parseISODate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDateDE(iso) {
+      const d = parseISODate(iso);
+      return `${WD_SHORT[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+    }
+
+    function formatShortDate(d) {
+      return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`;
+    }
+
+    function getMondayOf(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = d.getDay() || 7;
+      d.setDate(d.getDate() - (day - 1));
+      return d;
+    }
+
+    function getISOWeek(d) {
+      const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = date.getUTCDay() || 7;
+      date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+      return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function timeToMin(t) {
+      if (!t || !t.includes(':')) return null;
+      const [h, m] = t.split(':').map(Number);
+      if (isNaN(h) || isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function minToTime(totalMin) {
+      const wrapped = ((totalMin % 1440) + 1440) % 1440;
+      const h = Math.floor(wrapped / 60);
+      const m = wrapped % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function fmtHours(h, forceSign = false) {
+      if (h === null || h === undefined || isNaN(h)) return '0,00';
+      const rounded = Math.round(h * 100) / 100;
+      let str = rounded.toFixed(2).replace('.', ',');
+      if (forceSign && rounded > 0) str = '+' + str;
+      return str;
+    }
+
+    function getNowHHMM() {
+      const n = new Date();
+      return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+    }
+
+    // Konfigurierbare Rundung für Kommen / Gehen
+    function roundTimeStr(timeStr, direction = 'in', customConfig = null) {
+      const mins = timeToMin(timeStr);
+      if (mins === null) return '';
+      const cfg = customConfig || settingsDB.rounding || { interval: 15, threshold: 7, inMode: 'nearest', outMode: 'nearest' };
+      const interval = Math.max(1, parseInt(cfg.interval, 10) || 15);
+      if (interval <= 1) return minToTime(mins);
+
+      const mode = direction === 'out' ? cfg.outMode : cfg.inMode;
+      const threshold = Math.min(interval - 1, Math.max(0, parseInt(cfg.threshold, 10) ?? Math.floor(interval / 2)));
+      const rem = mins % interval;
+
+      let result = mins;
+      if (mode === 'down') {
+        result = mins - rem;
+      } else if (mode === 'up') {
+        result = rem === 0 ? mins : mins + (interval - rem);
+      } else {
+        result = rem <= threshold ? (mins - rem) : (mins + (interval - rem));
+      }
+      return minToTime(result);
+    }
+
+    function ensureEmpStore(empId) {
+      if (!empDataDB[empId]) {
+        empDataDB[empId] = { entries: {}, plan: {}, updatedAt: '' };
+      }
+      if (!empDataDB[empId].entries) empDataDB[empId].entries = {};
+      if (!empDataDB[empId].plan) empDataDB[empId].plan = {};
+      return empDataDB[empId];
+    }
+
+    function getEmployeeById(id) {
+      return settingsDB.employees.find(e => e.id === id) || null;
+    }
+
+    function getPracticeDayHours(weekdayIndex) {
+      return settingsDB.hours[weekdayIndex] || { mOn: false, mStart: '08:00', mEnd: '12:30', aOn: false, aStart: '16:00', aEnd: '19:00' };
+    }
+
+    function calcBlockMinutes(tIn, tOut) {
+      const mIn = timeToMin(tIn);
+      const mOut = timeToMin(tOut);
+      if (mIn === null || mOut === null) return 0;
+      if (mOut <= mIn) return 0;
+      return mOut - mIn;
+    }
+
+    function calcEntryHours(entry) {
+      if (!entry || !Array.isArray(entry.blocks)) return 0;
+      let totalMin = 0;
+      entry.blocks.forEach(b => {
+        totalMin += calcBlockMinutes(b.in, b.out);
+      });
+      return Math.round((totalMin / 60) * 100) / 100;
+    }
+
+    function calcPlanHours(planObj, isoDate) {
+      if (!planObj) return 0;
+      if (planObj.status === 'FREI') return 0;
+      if (planObj.customStart && planObj.customEnd) {
+        return Math.round((calcBlockMinutes(planObj.customStart, planObj.customEnd) / 60) * 100) / 100;
+      }
+      const wd = parseISODate(isoDate).getDay();
+      const ph = getPracticeDayHours(wd);
+      let mins = 0;
+      if (planObj.morning && ph.mOn) mins += calcBlockMinutes(ph.mStart, ph.mEnd);
+      if (planObj.afternoon && ph.aOn) mins += calcBlockMinutes(ph.aStart, ph.aEnd);
+      return Math.round((mins / 60) * 100) / 100;
+    }
+
+    function describePlan(planObj, isoDate) {
+      if (!planObj) return { text: '—', short: '—', cls: 'text-slate-400' };
+      const st = planObj.status || 'WORK';
+      if (st === 'URLAUB') return { text: 'Urlaub', short: 'Urlaub', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200' };
+      if (st === 'KRANK') return { text: 'Krank', short: 'Krank', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200' };
+      if (st === 'FORTBILDUNG') return { text: 'Fortbildung', short: 'Fortb.', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200' };
+      if (st === 'FREI') return { text: 'Frei', short: 'Frei', cls: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400' };
+      if (planObj.customStart && planObj.customEnd) {
+        return { text: `${planObj.customStart}–${planObj.customEnd}`, short: `${planObj.customStart}–${planObj.customEnd}`, cls: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100' };
+      }
+      if (planObj.morning && planObj.afternoon) {
+        return { text: 'Früh + Nachm.', short: 'Ganztag', cls: 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-200' };
+      }
+      if (planObj.morning) {
+        return { text: 'Früh', short: 'Früh', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200' };
+      }
+      if (planObj.afternoon) {
+        return { text: 'Nachmittag', short: 'Nachm.', cls: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200' };
+      }
+      return { text: '—', short: '—', cls: 'text-slate-400' };
+    }
+
+    /********************************************************************
+     * GOOGLE DRIVE SYNC (1 URL -> settings + eigene Datei je Person)
+     ********************************************************************/
+    function updateSyncIndicators(state, text) {
+      const dEl = document.getElementById('desktop-sync-badge');
+      const mEl = document.getElementById('mobile-sync-status');
+      const dotMap = {
+        idle: 'bg-slate-300',
+        syncing: 'bg-amber-400 animate-pulse',
+        ok: 'bg-emerald-500',
+        error: 'bg-rose-500'
+      };
+      if (dEl) dEl.innerHTML = `<span class="w-2 h-2 rounded-full ${dotMap[state] || dotMap.idle}"></span> ${escapeHTML(text)}`;
+      if (mEl) mEl.textContent = text;
+    }
+
+    async function drivePost(bodyObj, silent = true) {
+      const url = (settingsDB.driveUrl || '').trim();
+      if (!url) {
+        if (!silent) showToast('Bitte zuerst Google Apps Script URL eintragen', 'error');
+        return false;
+      }
+      updateSyncIndicators('syncing', 'Sync...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(bodyObj),
+          keepalive: true
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.status === 'error') throw new Error(json.message || 'Unbekannter Script-Fehler');
+        updateSyncIndicators('ok', 'Cloud aktuell');
+        if (!silent) showToast('Erfolgreich in Google Drive gespeichert');
+        return true;
+      } catch (err) {
+        updateSyncIndicators('error', 'Sync-Fehler');
+        if (!silent) showToast('Drive-Fehler: ' + err.message, 'error');
+        return false;
+      }
+    }
+
+    function saveSettingsAndSync(pushCloud = true) {
+      settingsDB.updatedAt = new Date().toISOString();
+      saveJSON(STORAGE_KEYS.SETTINGS, settingsDB);
+      updateBrandAndUserUI();
+      if (pushCloud && settingsDB.driveAuto && settingsDB.driveUrl) {
+        drivePost({ action: 'saveSettings', payload: settingsDB }, true);
+      }
+    }
+
+    function saveEmployeeAndSync(empId, pushCloud = true) {
+      const store = ensureEmpStore(empId);
+      store.updatedAt = new Date().toISOString();
+      saveJSON(STORAGE_KEYS.EMPDATA, empDataDB);
+      if (pushCloud && settingsDB.driveAuto && settingsDB.driveUrl) {
+        const emp = getEmployeeById(empId);
+        drivePost({
+          action: 'saveEmployee',
+          empId: empId,
+          empName: emp ? emp.name : empId,
+          payload: store
+        }, true);
+      }
+    }
+
+    async function syncPushAllToDrive(showFeedback = true) {
+      const urlEl = document.getElementById('drive-url-input');
+      if (urlEl && urlEl.value.trim()) {
+        settingsDB.driveUrl = urlEl.value.trim();
+        saveJSON(STORAGE_KEYS.SETTINGS, settingsDB);
+      }
+      const statusEl = document.getElementById('drive-status-msg');
+      if (statusEl && showFeedback) {
+        statusEl.textContent = '⏳ Sende Einstellungen & alle Mitarbeiter-Dateien...';
+        statusEl.classList.remove('hidden');
+      }
+      const ok = await drivePost({
+        action: 'saveAll',
+        settings: settingsDB,
+        employeesData: empDataDB
+      }, !showFeedback);
+      if (statusEl && showFeedback) {
+        statusEl.textContent = ok ? '✅ Alle Dateien erfolgreich in Google Drive gesichert.' : '❌ Fehler beim Senden an Google Drive.';
+      }
+      return ok;
+    }
+
+    async function syncPullAllFromDrive(silent = false, forceOverwrite = false) {
+      const urlEl = document.getElementById('drive-url-input');
+      if (!silent && urlEl && urlEl.value.trim()) {
+        settingsDB.driveUrl = urlEl.value.trim();
+        saveJSON(STORAGE_KEYS.SETTINGS, settingsDB);
+      }
+      const url = (settingsDB.driveUrl || '').trim();
+      if (!url || !navigator.onLine) {
+        if (!silent) showToast('Keine Drive-URL oder offline', 'error');
+        return false;
+      }
+
+      const statusEl = document.getElementById('drive-status-msg');
+      if (statusEl && !silent) {
+        statusEl.textContent = '⏳ Lade Praxisdaten aus Google Drive...';
+        statusEl.classList.remove('hidden');
+      }
+      updateSyncIndicators('syncing', 'Lade...');
+
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=getAll&t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.status === 'error') throw new Error(data.message || 'Script-Fehler');
+
+        let changed = false;
+        const keepUrl = settingsDB.driveUrl;
+        const keepAuto = settingsDB.driveAuto;
+        const keepTheme = settingsDB.theme;
+
+        if (data.settings && Object.keys(data.settings).length > 0) {
+          const remoteTs = data.settings.updatedAt || '';
+          const localTs = settingsDB.updatedAt || '';
+          if (forceOverwrite || !localTs || remoteTs > localTs) {
+            settingsDB = Object.assign(defaultSettings(), data.settings);
+            if (!settingsDB.driveUrl) settingsDB.driveUrl = keepUrl;
+            settingsDB.driveAuto = keepAuto || settingsDB.driveAuto;
+            settingsDB.theme = keepTheme;
+            saveJSON(STORAGE_KEYS.SETTINGS, settingsDB);
+            changed = true;
+          }
+        }
+
+        if (data.employeesData && typeof data.employeesData === 'object') {
+          Object.keys(data.employeesData).forEach(empId => {
+            const remoteEmp = data.employeesData[empId];
+            if (!remoteEmp) return;
+            const localEmp = empDataDB[empId];
+            const remoteTs = remoteEmp.updatedAt || '';
+            const localTs = (localEmp && localEmp.updatedAt) || '';
+            if (forceOverwrite || !localEmp || remoteTs > localTs) {
+              empDataDB[empId] = remoteEmp;
+              changed = true;
+            }
+          });
+          saveJSON(STORAGE_KEYS.EMPDATA, empDataDB);
+        }
+
+        updateSyncIndicators('ok', 'Cloud aktuell');
+        if (statusEl && !silent) {
+          statusEl.textContent = '✅ Daten erfolgreich aus Google Drive geladen.';
+        }
+        if (!silent) showToast('Daten aus Google Drive aktualisiert');
+
+        if (changed || !silent) {
+          updateBrandAndUserUI();
+          refreshActiveView();
+          checkActiveUserRequired();
+        }
+        return true;
+      } catch (err) {
+        updateSyncIndicators('error', 'Sync-Fehler');
+        if (statusEl && !silent) statusEl.textContent = '❌ Fehler: ' + err.message;
+        if (!silent) showToast('Ladefehler: ' + err.message, 'error');
+        return false;
+      }
+    }
+
+    function generateAppsScriptCode(folderPath) {
+      const safeFolder = (folderPath || 'AppDaten/PraxisZeit').replace(/'/g, "\\'");
+      return `// PraxisZeit – Google Apps Script (1 Verbindung, getrennte Dateien pro Mitarbeiterin)
+var FOLDER_PATH = '${safeFolder}';
+var SETTINGS_FILE = 'praxis_settings.json';
+var EMP_PREFIX = 'mitarbeiter_';
+
+function getOrCreateFolder(path) {
+  var parts = path.split('/');
+  var folder = DriveApp.getRootFolder();
+  for (var i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    var it = folder.getFoldersByName(parts[i]);
+    folder = it.hasNext() ? it.next() : folder.createFolder(parts[i]);
+  }
+  return folder;
+}
+
+function writeJsonFile(folder, filename, obj) {
+  var content = JSON.stringify(obj, null, 2);
+  var files = folder.getFilesByName(filename);
+  if (files.hasNext()) {
+    files.next().setContent(content);
+  } else {
+    folder.createFile(filename, content, 'application/json');
+  }
+}
+
+function readJsonFile(folder, filename) {
+  var files = folder.getFilesByName(filename);
+  if (!files.hasNext()) return null;
+  try {
+    return JSON.parse(files.next().getBlob().getDataAsString());
+  } catch (e) {
+    return null;
+  }
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var folder = getOrCreateFolder(FOLDER_PATH);
+    var req = JSON.parse(e.postData.contents || '{}');
+
+    if (req.action === 'saveSettings' && req.payload) {
+      writeJsonFile(folder, SETTINGS_FILE, req.payload);
+      return jsonResponse({ status: 'success', file: SETTINGS_FILE });
+    }
+
+    if (req.action === 'saveEmployee' && req.empId && req.payload) {
+      var safeId = String(req.empId).replace(/[^a-zA-Z0-9_-]/g, '');
+      var fname = EMP_PREFIX + safeId + '.json';
+      var payloadWithMeta = req.payload;
+      payloadWithMeta.empId = safeId;
+      if (req.empName) payloadWithMeta.empName = req.empName;
+      writeJsonFile(folder, fname, payloadWithMeta);
+      return jsonResponse({ status: 'success', file: fname });
+    }
+
+    if (req.action === 'saveAll') {
+      if (req.settings) writeJsonFile(folder, SETTINGS_FILE, req.settings);
+      if (req.employeesData) {
+        var ids = Object.keys(req.employeesData);
+        for (var i = 0; i < ids.length; i++) {
+          var id = ids[i].replace(/[^a-zA-Z0-9_-]/g, '');
+          writeJsonFile(folder, EMP_PREFIX + id + '.json', req.employeesData[ids[i]]);
+        }
+      }
+      return jsonResponse({ status: 'success', mode: 'saveAll' });
+    }
+
+    return jsonResponse({ status: 'error', message: 'Unbekannte Aktion' });
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: err.toString() });
+  }
+}
+
+function doGet(e) {
+  try {
+    var folder = getOrCreateFolder(FOLDER_PATH);
+    var settings = readJsonFile(folder, SETTINGS_FILE) || {};
+    var employeesData = {};
+    var files = folder.getFiles();
+    while (files.hasNext()) {
+      var f = files.next();
+      var name = f.getName();
+      if (name.indexOf(EMP_PREFIX) === 0 && name.slice(-5) === '.json') {
+        var empId = name.slice(EMP_PREFIX.length, -5);
+        try {
+          employeesData[empId] = JSON.parse(f.getBlob().getDataAsString());
+        } catch (parseErr) {}
+      }
+    }
+    return jsonResponse({ status: 'success', settings: settings, employeesData: employeesData });
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: err.toString() });
+  }
+}`;
+    }
+
+    /********************************************************************
+     * NAVIGATION, THEME & AKTIVE BENUTZERIN
+     ********************************************************************/
+    function applyTheme(mode) {
+      settingsDB.theme = mode;
+      saveJSON(STORAGE_KEYS.SETTINGS, settingsDB);
+      const isDark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', isDark);
+
+      ['light', 'dark', 'system'].forEach(m => {
+        const btn = document.getElementById(`theme-${m}`);
+        if (!btn) return;
+        btn.className = (m === mode)
+          ? 'py-2 rounded-xl text-xs font-extrabold bg-brand-600 text-white border border-brand-600 shadow-sm'
+          : 'py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+      });
+    }
+
+    function switchView(view) {
+      currentView = view;
+      ['punch', 'plan', 'overview', 'settings'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = active
+          ? 'nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-extrabold bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 transition text-left'
+          : 'nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition text-left';
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = active
+          ? 'nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-extrabold text-brand-600 dark:text-brand-400 bg-brand-50/70 dark:bg-brand-900/30 transition'
+          : 'nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-400 transition';
+      });
+
+      refreshActiveView();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function refreshActiveView() {
+      if (currentView === 'punch') renderPunchView();
+      else if (currentView === 'plan') renderPlanView();
+      else if (currentView === 'overview') renderOverviewView();
+      else if (currentView === 'settings') renderSettingsView();
+    }
+
+    function updateBrandAndUserUI() {
+      const pName = settingsDB.practiceName || 'PraxisZeit';
+      document.getElementById('sidebar-practice-name').textContent = pName;
+      document.getElementById('mobile-practice-name').textContent = pName;
+
+      const user = getEmployeeById(activeUserId);
+      const nameText = user ? user.name : 'Nicht gewählt';
+      const initials = user ? (user.short || user.name.slice(0, 2).toUpperCase()) : '?';
+      const color = user ? (user.color || '#0d9488') : '#94a3b8';
+
+      document.getElementById('sidebar-user-name').textContent = nameText;
+      document.getElementById('mobile-user-name').textContent = user ? user.name.split(' ')[0] : 'Wählen';
+      document.getElementById('punch-greeting-name').textContent = user ? user.name : 'Gast';
+
+      ['sidebar-user-avatar', 'mobile-user-avatar'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = initials;
+        el.style.backgroundColor = color;
+      });
+    }
+
+    function setActiveUser(empId) {
+      activeUserId = empId;
+      if (empId) localStorage.setItem(STORAGE_KEYS.ACTIVE_USER, empId);
+      else localStorage.removeItem(STORAGE_KEYS.ACTIVE_USER);
+      planSelectedEmpId = empId;
+      updateBrandAndUserUI();
+      document.getElementById('modal-user-select').classList.add('hidden');
+      refreshActiveView();
+    }
+
+    function openUserSelectModal(allowClose = true) {
+      const modal = document.getElementById('modal-user-select');
+      const closeBtn = document.getElementById('btn-close-user-modal');
+      const list = document.getElementById('user-select-list');
+      const emptyBox = document.getElementById('user-select-empty-setup');
+
+      closeBtn.classList.toggle('hidden', !allowClose);
+      list.innerHTML = '';
+
+      if (settingsDB.employees.length === 0) {
+        emptyBox.classList.remove('hidden');
+      } else {
+        emptyBox.classList.add('hidden');
+        settingsDB.employees.forEach(emp => {
+          const isSelected = emp.id === activeUserId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full p-3.5 rounded-2xl border-2 flex items-center justify-between transition text-left ${isSelected ? 'border-brand-600 bg-brand-50 dark:bg-brand-900/30' : 'border-slate-200 dark:border-slate-800 hover:border-brand-400 bg-slate-50 dark:bg-slate-800/50'}`;
+          btn.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full text-white font-extrabold text-sm flex items-center justify-center shadow-sm" style="background:${escapeHTML(emp.color || '#0d9488')}">${escapeHTML(emp.short || emp.name.slice(0,2).toUpperCase())}</span>
+              <div>
+                <div class="font-extrabold text-sm text-slate-900 dark:text-white">${escapeHTML(emp.name)}</div>
+                <div class="text-xs text-slate-500">${emp.weeklyHours ? emp.weeklyHours + ' Std./Woche' : 'Mitarbeiterin'}</div>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold ${isSelected ? 'text-brand-600' : 'text-slate-400'}">${isSelected ? 'Aktiv ✓' : 'Wählen →'}</span>
+          `;
+          btn.addEventListener('click', () => {
+            setActiveUser(emp.id);
+            showToast(`Angemeldet als ${emp.name}`);
+          });
+          list.appendChild(btn);
+        });
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function checkActiveUserRequired() {
+      const valid = activeUserId && getEmployeeById(activeUserId);
+      if (!valid) {
+        activeUserId = '';
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_USER);
+        updateBrandAndUserUI();
+        openUserSelectModal(false);
+      }
+    }
+
+    /********************************************************************
+     * ANSICHT 1: STEMPELN & TAGESEDITOR
+     ********************************************************************/
+    function updateLiveClock() {
+      const now = new Date();
+      const clockEl = document.getElementById('live-clock');
+      const dateEl = document.getElementById('live-date-label');
+      if (clockEl) {
+        clockEl.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      }
+      if (dateEl) {
+        dateEl.textContent = `${WD_FULL[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')}. ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`;
+      }
+      const rawNow = getNowHHMM();
+      const rIn = roundTimeStr(rawNow, 'in');
+      const rOut = roundTimeStr(rawNow, 'out');
+      const hIn = document.getElementById('hint-round-in');
+      const hOut = document.getElementById('hint-round-out');
+      if (hIn) hIn.textContent = `Jetzt ${rawNow} → bucht ${rIn}`;
+      if (hOut) hOut.textContent = `Jetzt ${rawNow} → bucht ${rOut}`;
+    }
+
+    function loadPunchDraftForSelectedDate() {
+      if (!activeUserId) return;
+      const store = ensureEmpStore(activeUserId);
+      const existing = store.entries[selectedPunchDate];
+      if (existing) {
+        punchDraft = JSON.parse(JSON.stringify(existing));
+        if (!Array.isArray(punchDraft.blocks)) punchDraft.blocks = [];
+      } else {
+        punchDraft = { status: 'WORK', blocks: [], note: '' };
+      }
+    }
+
+    function renderPunchView() {
+      updateBrandAndUserUI();
+      if (!activeUserId || !getEmployeeById(activeUserId)) return;
+
+      const store = ensureEmpStore(activeUserId);
+      const todayIso = toISODate(new Date());
+      const todayPlan = store.plan[todayIso];
+      const todayEntry = store.entries[todayIso];
+
+      // Plan-Banner oben
+      const planBanner = document.getElementById('punch-today-plan-banner');
+      const pDesc = describePlan(todayPlan, todayIso);
+      const pHours = calcPlanHours(todayPlan, todayIso);
+      planBanner.textContent = pDesc.text !== '—'
+        ? `Heute geplant: ${pDesc.text}${pHours > 0 ? ` (${fmtHours(pHours)} h)` : ''}`
+        : 'Heute kein Einsatz im Plan eingetragen';
+
+      // Live-Status (Ist gerade ein Block heute offen?)
+      const openBlock = todayEntry && Array.isArray(todayEntry.blocks)
+        ? todayEntry.blocks.find(b => b.in && !b.out)
+        : null;
+      const statusBadge = document.getElementById('punch-live-status');
+      if (openBlock) {
+        statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Eingebucht seit ${escapeHTML(openBlock.in)}`;
+      } else {
+        statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Nicht eingestempelt`;
+      }
+
+      // Rundungs-Info
+      const rc = settingsDB.rounding;
+      const modeNames = { nearest: `Kaufm. (≤${rc.threshold}m ab)`, down: 'Abrunden', up: 'Aufrunden' };
+      document.getElementById('rounding-info-strip').textContent = rc.interval <= 1
+        ? 'Rundung: Aus (minutengenau)'
+        : `Takt: ${rc.interval} Min • Kommen: ${modeNames[rc.inMode]} • Gehen: ${modeNames[rc.outMode]}`;
+
+      // Tageseditor laden
+      loadPunchDraftForSelectedDate();
+      document.getElementById('editor-date-heading').textContent = formatDateDE(selectedPunchDate);
+      document.getElementById('editor-date-input').value = selectedPunchDate;
+      document.getElementById('editor-note').value = punchDraft.note || '';
+
+      renderEditorStatusPills();
+      renderEditorBlocks();
+      updatePunchKPIs();
+      renderRecentSevenDays();
+    }
+
+    function renderEditorStatusPills() {
+      document.querySelectorAll('#editor-status-pills .status-pill').forEach(btn => {
+        const active = btn.dataset.status === (punchDraft.status || 'WORK');
+        btn.className = active
+          ? 'status-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-brand-600 text-white border border-brand-600 shadow-sm transition'
+          : 'status-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-brand-400 transition';
+      });
+    }
+
+    function renderEditorBlocks() {
+      const container = document.getElementById('editor-blocks-container');
+      container.innerHTML = '';
+
+      if (punchDraft.blocks.length === 0) {
+        container.innerHTML = `
+          <div class="text-xs text-slate-400 bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-4 text-center">
+            Noch keine Zeiten für diesen Tag. Nutze <strong>Jetzt Einbuchen</strong> oder füge über <strong>+ Block</strong> Zeiten hinzu.
+          </div>
+        `;
+        return;
+      }
+
+      const labels = ['Block 1 (z. B. Vormittag)', 'Block 2 (z. B. Nachmittag)', 'Block 3 (Zusatz)'];
+      punchDraft.blocks.forEach((b, idx) => {
+        const mins = calcBlockMinutes(b.in, b.out);
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col gap-2';
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+            <span>${labels[idx] || `Block ${idx + 1}`}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-brand-600 dark:text-brand-400 font-extrabold">${mins > 0 ? fmtHours(mins / 60) + ' h' : (b.in && !b.out ? 'Läuft...' : '—')}</span>
+              <button type="button" data-del="${idx}" class="btn-del-block text-rose-500 hover:text-rose-700 font-bold px-1">✕</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400 block mb-0.5">Kommen ${b.rawIn ? `<span class="text-slate-400 font-normal">(Orig. ${escapeHTML(b.rawIn)})</span>` : ''}</label>
+              <input type="time" data-idx="${idx}" data-field="in" value="${escapeHTML(b.in || '')}" class="block-time-input w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-sm">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold uppercase text-rose-600 dark:text-rose-400 block mb-0.5">Gehen ${b.rawOut ? `<span class="text-slate-400 font-normal">(Orig. ${escapeHTML(b.rawOut)})</span>` : ''}</label>
+              <input type="time" data-idx="${idx}" data-field="out" value="${escapeHTML(b.out || '')}" class="block-time-input w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-sm">
+            </div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll('.block-time-input').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          const field = e.target.dataset.field;
+          punchDraft.blocks[idx][field] = e.target.value;
+          updatePunchKPIs();
+          renderEditorBlocks();
+        });
+      });
+
+      container.querySelectorAll('.btn-del-block').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = parseInt(e.currentTarget.dataset.del, 10);
+          punchDraft.blocks.splice(idx, 1);
+          renderEditorBlocks();
+          updatePunchKPIs();
+        });
+      });
+    }
+
+    function updatePunchKPIs() {
+      if (!activeUserId) return;
+      const store = ensureEmpStore(activeUserId);
+      const ist = calcEntryHours(punchDraft);
+      const plan = calcPlanHours(store.plan[selectedPunchDate], selectedPunchDate);
+      const diff = Math.round((ist - plan) * 100) / 100;
+
+      document.getElementById('punch-kpi-ist').textContent = `${fmtHours(ist)} h`;
+      document.getElementById('punch-kpi-plan').textContent = `${fmtHours(plan)} h`;
+      const diffEl = document.getElementById('punch-kpi-diff');
+      diffEl.textContent = `${fmtHours(diff, true)} h`;
+      diffEl.className = `text-lg font-black mt-0.5 ${diff > 0 ? 'text-emerald-600 dark:text-emerald-400' : (diff < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400')}`;
+    }
+
+    function renderRecentSevenDays() {
+      const container = document.getElementById('punch-recent-list');
+      container.innerHTML = '';
+      if (!activeUserId) return;
+      const store = ensureEmpStore(activeUserId);
+      const today = new Date();
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+        const iso = toISODate(d);
+        const entry = store.entries[iso];
+        const ist = calcEntryHours(entry);
+        const active = iso === selectedPunchDate;
+        const timesStr = entry && entry.blocks && entry.blocks.length
+          ? entry.blocks.map(b => `${b.in || '--'}–${b.out || '--'}`).join(' · ')
+          : (entry && entry.status && entry.status !== 'WORK' ? STATUS_META[entry.status].label : 'Keine Buchung');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full px-3 py-2.5 rounded-xl border flex items-center justify-between text-xs transition ${active ? 'bg-brand-50 dark:bg-brand-900/30 border-brand-500 font-bold' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 hover:border-brand-300'}`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-extrabold w-16 text-left shrink-0 ${i === 0 ? 'text-brand-600 dark:text-brand-400' : ''}">${i === 0 ? 'Heute' : `${WD_SHORT[d.getDay()]} ${formatShortDate(d)}`}</span>
+            <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHTML(timesStr)}</span>
+          </div>
+          <span class="font-extrabold shrink-0 ml-2 ${ist > 0 ? 'text-slate-900 dark:text-white' : 'text-slate-400'}">${fmtHours(ist)} h</span>
+        `;
+        btn.addEventListener('click', () => {
+          selectedPunchDate = iso;
+          renderPunchView();
+        });
+        container.appendChild(btn);
+      }
+    }
+
+    function quickPunch(direction) {
+      if (!activeUserId) { openUserSelectModal(false); return; }
+      const todayIso = toISODate(new Date());
+      selectedPunchDate = todayIso;
+      const store = ensureEmpStore(activeUserId);
+      if (!store.entries[todayIso]) {
+        store.entries[todayIso] = { status: 'WORK', blocks: [], note: '' };
+      }
+      const entry = store.entries[todayIso];
+      entry.status = 'WORK';
+      if (!Array.isArray(entry.blocks)) entry.blocks = [];
+
+      const raw = getNowHHMM();
+      const rounded = roundTimeStr(raw, direction);
+
+      if (direction === 'in') {
+        const openBlock = entry.blocks.find(b => b.in && !b.out);
+        if (openBlock) {
+          showToast(`Bereits seit ${openBlock.in} eingebucht! Bitte erst ausbuchen.`, 'info');
+          return;
+        }
+        entry.blocks.push({ in: rounded, out: '', rawIn: raw, rawOut: '' });
+        showToast(`Eingebucht: ${rounded} (Original ${raw})`);
+      } else {
+        const openBlock = entry.blocks.find(b => b.in && !b.out);
+        if (openBlock) {
+          openBlock.out = rounded;
+          openBlock.rawOut = raw;
+          showToast(`Ausgebucht: ${rounded} (Original ${raw})`);
+        } else {
+          entry.blocks.push({ in: '', out: rounded, rawIn: '', rawOut: raw });
+          showToast(`Gehen gebucht: ${rounded} (Kommen bitte ergänzen)`, 'info');
+        }
+      }
+
+      saveEmployeeAndSync(activeUserId, true);
+      renderPunchView();
+    }
+
+    function savePunchDraft() {
+      if (!activeUserId) return;
+      const store = ensureEmpStore(activeUserId);
+      punchDraft.note = document.getElementById('editor-note').value.trim();
+      punchDraft.blocks = punchDraft.blocks.filter(b => b.in || b.out);
+
+      if (punchDraft.status === 'WORK' && punchDraft.blocks.length === 0 && !punchDraft.note) {
+        delete store.entries[selectedPunchDate];
+      } else {
+        store.entries[selectedPunchDate] = JSON.parse(JSON.stringify(punchDraft));
+      }
+      saveEmployeeAndSync(activeUserId, true);
+      renderPunchView();
+      showToast('Tag gespeichert');
+    }
+
+    /********************************************************************
+     * ANSICHT 2: EINSATZPLAN (TEILZEIT-FREUNDLICH)
+     ********************************************************************/
+    function renderPlanView() {
+      const sel = document.getElementById('plan-emp-select');
+      sel.innerHTML = '';
+      settingsDB.employees.forEach(emp => {
+        const opt = document.createElement('option');
+        opt.value = emp.id;
+        opt.textContent = emp.name;
+        sel.appendChild(opt);
+      });
+      if (!planSelectedEmpId || !getEmployeeById(planSelectedEmpId)) {
+        planSelectedEmpId = activeUserId || (settingsDB.employees[0] && settingsDB.employees[0].id) || '';
+      }
+      sel.value = planSelectedEmpId;
+
+      const kw = getISOWeek(planMondayDate);
+      const sunday = new Date(planMondayDate.getFullYear(), planMondayDate.getMonth(), planMondayDate.getDate() + 6);
+      document.getElementById('plan-week-title').textContent = `KW ${kw} (${planMondayDate.getFullYear()})`;
+      document.getElementById('plan-week-range').textContent = `${formatShortDate(planMondayDate)} – ${formatShortDate(sunday)}${sunday.getFullYear()}`;
+
+      const grid = document.getElementById('plan-days-grid');
+      grid.innerHTML = '';
+      if (!planSelectedEmpId) {
+        grid.innerHTML = '<div class="col-span-full text-center text-sm text-slate-400 p-8">Bitte zuerst Mitarbeiterinnen in den Einstellungen anlegen.</div>';
+        return;
+      }
+
+      const store = ensureEmpStore(planSelectedEmpId);
+      const todayIso = toISODate(new Date());
+      let weekTotal = 0;
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(planMondayDate.getFullYear(), planMondayDate.getMonth(), planMondayDate.getDate() + i);
+        const iso = toISODate(d);
+        const wd = d.getDay();
+        const ph = getPracticeDayHours(wd);
+        const pObj = store.plan[iso] || { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
+        const dayHours = calcPlanHours(pObj, iso);
+        weekTotal += dayHours;
+
+        const isToday = iso === todayIso;
+        const isClosed = !ph.mOn && !ph.aOn;
+
+        const card = document.createElement('div');
+        card.className = `rounded-3xl p-4 border flex flex-col gap-3 transition ${isToday ? 'bg-brand-50/40 dark:bg-brand-900/20 border-brand-500 ring-2 ring-brand-500/20' : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800'} shadow-sm`;
+
+        const mActive = pObj.status === 'WORK' && pObj.morning && !pObj.customStart;
+        const aActive = pObj.status === 'WORK' && pObj.afternoon && !pObj.customStart;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+            <div>
+              <div class="font-black text-sm ${isToday ? 'text-brand-700 dark:text-brand-300' : ''}">${WD_FULL[wd]}</div>
+              <div class="text-xs text-slate-400 font-semibold">${formatShortDate(d)}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold ${dayHours > 0 ? 'bg-brand-100 text-brand-800 dark:bg-brand-900/50 dark:text-brand-200' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}">${fmtHours(dayHours)} h</span>
+          </div>
+
+          <!-- 1-Tap Früh & Nachmittag -->
+          <div class="grid grid-cols-2 xl:grid-cols-1 gap-2">
+            <button type="button" data-iso="${iso}" data-part="morning" ${!ph.mOn ? 'disabled' : ''} class="plan-toggle-btn py-2.5 px-3 rounded-2xl border-2 text-left transition flex flex-col ${!ph.mOn ? 'opacity-40 cursor-not-allowed bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800' : (mActive ? 'bg-amber-50 dark:bg-amber-900/30 border-amber-400 text-amber-900 dark:text-amber-200 shadow-sm' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-amber-300')}">
+              <span class="text-xs font-extrabold flex items-center justify-between"><span>☀️ Früh</span>${mActive ? '<span>✓</span>' : ''}</span>
+              <span class="text-[10px] opacity-75 font-mono mt-0.5">${ph.mOn ? `${ph.mStart}–${ph.mEnd}` : 'Praxis zu'}</span>
+            </button>
+
+            <button type="button" data-iso="${iso}" data-part="afternoon" ${!ph.aOn ? 'disabled' : ''} class="plan-toggle-btn py-2.5 px-3 rounded-2xl border-2 text-left transition flex flex-col ${!ph.aOn ? 'opacity-40 cursor-not-allowed bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800' : (aActive ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-400 text-indigo-900 dark:text-indigo-200 shadow-sm' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-indigo-300')}">
+              <span class="text-xs font-extrabold flex items-center justify-between"><span>🌤️ Nachm.</span>${aActive ? '<span>✓</span>' : ''}</span>
+              <span class="text-[10px] opacity-75 font-mono mt-0.5">${ph.aOn ? `${ph.aStart}–${ph.aEnd}` : 'Praxis zu'}</span>
+            </button>
+          </div>
+
+          <!-- Status / Abwesenheit / Eigene Zeit -->
+          <div class="flex flex-wrap gap-1 pt-1">
+            ${['URLAUB', 'KRANK', 'FORTBILDUNG'].map(st => {
+              const active = pObj.status === st;
+              const shortLbl = st === 'URLAUB' ? '🌴 Url.' : (st === 'KRANK' ? '🤒 Kr.' : '🎓 Fortb.');
+              return `<button type="button" data-iso="${iso}" data-st="${st}" class="plan-status-btn flex-1 py-1.5 px-1.5 rounded-xl text-[11px] font-bold border transition ${active ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white' : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'}">${shortLbl}</button>`;
+            }).join('')}
+          </div>
+
+          <button type="button" data-iso="${iso}" class="plan-custom-btn text-[11px] font-bold text-slate-500 hover:text-brand-600 text-left flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800">
+            <span>${pObj.customStart && pObj.customEnd ? `⏱️ Eigene: ${pObj.customStart}–${pObj.customEnd}` : (isClosed ? 'Sonderzeit eintragen' : 'Eigene Zeit / Notiz')}</span>
+            <span>✏️</span>
+          </button>
+        `;
+        grid.appendChild(card);
+      }
+
+      document.getElementById('plan-week-total-hours').textContent = `${fmtHours(weekTotal)} h`;
+
+      // Event Listener für Plan-Karten
+      grid.querySelectorAll('.plan-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const iso = e.currentTarget.dataset.iso;
+          const part = e.currentTarget.dataset.part;
+          const cur = store.plan[iso] ? JSON.parse(JSON.stringify(store.plan[iso])) : { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
+          cur.status = 'WORK';
+          cur.customStart = '';
+          cur.customEnd = '';
+          cur[part] = !cur[part];
+          if (!cur.morning && !cur.afternoon && !cur.note) delete store.plan[iso];
+          else store.plan[iso] = cur;
+          saveEmployeeAndSync(planSelectedEmpId, true);
+          renderPlanView();
+        });
+      });
+
+      grid.querySelectorAll('.plan-status-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const iso = e.currentTarget.dataset.iso;
+          const st = e.currentTarget.dataset.st;
+          const cur = store.plan[iso] ? JSON.parse(JSON.stringify(store.plan[iso])) : { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
+          cur.status = cur.status === st ? 'WORK' : st;
+          if (cur.status === 'WORK' && !cur.morning && !cur.afternoon && !cur.customStart && !cur.note) delete store.plan[iso];
+          else store.plan[iso] = cur;
+          saveEmployeeAndSync(planSelectedEmpId, true);
+          renderPlanView();
+        });
+      });
+
+      grid.querySelectorAll('.plan-custom-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          openPlanCellModal(planSelectedEmpId, e.currentTarget.dataset.iso);
+        });
+      });
+    }
+
+    function copyPreviousWeekPlan() {
+      if (!planSelectedEmpId) return;
+      const store = ensureEmpStore(planSelectedEmpId);
+      let copied = 0;
+      for (let i = 0; i < 7; i++) {
+        const prevD = new Date(planMondayDate.getFullYear(), planMondayDate.getMonth(), planMondayDate.getDate() - 7 + i);
+        const currD = new Date(planMondayDate.getFullYear(), planMondayDate.getMonth(), planMondayDate.getDate() + i);
+        const prevIso = toISODate(prevD);
+        const currIso = toISODate(currD);
+        if (store.plan[prevIso]) {
+          store.plan[currIso] = JSON.parse(JSON.stringify(store.plan[prevIso]));
+          copied++;
+        } else {
+          delete store.plan[currIso];
+        }
+      }
+      saveEmployeeAndSync(planSelectedEmpId, true);
+      renderPlanView();
+      showToast(copied > 0 ? 'Vorwoche erfolgreich übernommen' : 'Vorwoche war leer', copied > 0 ? 'success' : 'info');
+    }
+
+    /********************************************************************
+     * ANSICHT 3: ÜBERSICHT (TEAM-WOCHENPLAN & GESTOCHENE ZEITEN)
+     ********************************************************************/
+    function switchOverviewTab(tab) {
+      currentOverviewTab = tab;
+      document.getElementById('subview-team-plan').classList.toggle('hidden', tab !== 'team-plan');
+      document.getElementById('subview-timesheets').classList.toggle('hidden', tab !== 'timesheets');
+
+      const b1 = document.getElementById('tab-btn-team-plan');
+      const b2 = document.getElementById('tab-btn-timesheets');
+      const activeCls = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-extrabold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition';
+      const inactiveCls = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 transition';
+      b1.className = tab === 'team-plan' ? activeCls : inactiveCls;
+      b2.className = tab === 'timesheets' ? activeCls : inactiveCls;
+
+      if (tab === 'team-plan') renderTeamWeekPlan();
+      else renderTimesheetsView();
+    }
+
+    function renderOverviewView() {
+      switchOverviewTab(currentOverviewTab);
+    }
+
+    function renderTeamWeekPlan() {
+      const kw = getISOWeek(ovMondayDate);
+      const sunday = new Date(ovMondayDate.getFullYear(), ovMondayDate.getMonth(), ovMondayDate.getDate() + 6);
+      document.getElementById('ov-week-title').textContent = `KW ${kw} (${ovMondayDate.getFullYear()})`;
+      document.getElementById('ov-week-range').textContent = `${formatShortDate(ovMondayDate)} – ${formatShortDate(sunday)}${sunday.getFullYear()}`;
+
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        days.push(new Date(ovMondayDate.getFullYear(), ovMondayDate.getMonth(), ovMondayDate.getDate() + i));
+      }
+      const todayIso = toISODate(new Date());
+
+      // Header
+      const thead = document.getElementById('team-plan-thead');
+      thead.innerHTML = `
+        <tr>
+          <th class="py-3 px-4 w-44">Mitarbeiterin</th>
+          ${days.map(d => {
+            const iso = toISODate(d);
+            const isToday = iso === todayIso;
+            return `<th class="py-3 px-2 text-center ${isToday ? 'bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300' : ''}">
+              <div>${WD_SHORT[d.getDay()]}</div>
+              <div class="text-[10px] font-semibold opacity-75">${formatShortDate(d)}</div>
+            </th>`;
+          }).join('')}
+          <th class="py-3 px-3 text-right w-24">Plan-Std.</th>
+        </tr>
+      `;
+
+      // Body
+      const tbody = document.getElementById('team-plan-tbody');
+      tbody.innerHTML = '';
+      const morningCount = [0, 0, 0, 0, 0, 0, 0];
+      const afternoonCount = [0, 0, 0, 0, 0, 0, 0];
+
+      if (settingsDB.employees.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">Noch keine Mitarbeiterinnen angelegt.</td></tr>`;
+      }
+
+      settingsDB.employees.forEach(emp => {
+        const store = ensureEmpStore(emp.id);
+        let empWeekHours = 0;
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition';
+
+        let cellsHtml = `
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full text-white text-[11px] font-extrabold flex items-center justify-center shrink-0" style="background:${escapeHTML(emp.color || '#0d9488')}">${escapeHTML(emp.short || emp.name.slice(0,2).toUpperCase())}</span>
+              <span class="font-bold text-slate-900 dark:text-white truncate">${escapeHTML(emp.name)}</span>
+            </div>
+          </td>
+        `;
+
+        days.forEach((d, idx) => {
+          const iso = toISODate(d);
+          const pObj = store.plan[iso];
+          const desc = describePlan(pObj, iso);
+          const h = calcPlanHours(pObj, iso);
+          empWeekHours += h;
+
+          if (pObj && (pObj.status || 'WORK') === 'WORK') {
+            if (pObj.morning || pObj.customStart) morningCount[idx]++;
+            if (pObj.afternoon) afternoonCount[idx]++;
+          }
+
+          cellsHtml += `
+            <td class="py-2 px-1.5 text-center">
+              <button type="button" data-emp="${emp.id}" data-iso="${iso}" class="team-plan-cell w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition hover:ring-2 hover:ring-brand-400 ${desc.cls}">
+                <div>${escapeHTML(desc.short)}</div>
+                ${pObj && pObj.note ? `<div class="text-[9px] font-normal truncate opacity-80">${escapeHTML(pObj.note)}</div>` : ''}
+              </button>
+            </td>
+          `;
+        });
+
+        cellsHtml += `<td class="py-3 px-3 text-right font-mono font-extrabold text-slate-800 dark:text-slate-200">${fmtHours(empWeekHours)} h</td>`;
+        tr.innerHTML = cellsHtml;
+        tbody.appendChild(tr);
+      });
+
+      // Besetzungs-Zeile im Footer
+      const tfoot = document.getElementById('team-plan-tfoot');
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-2.5 px-4 text-slate-500">Besetzung (☀️ / 🌤️)</td>
+          ${days.map((_, idx) => `<td class="py-2.5 px-2 text-center font-mono text-slate-600 dark:text-slate-300">${morningCount[idx]} / ${afternoonCount[idx]}</td>`).join('')}
+          <td class="py-2.5 px-3"></td>
+        </tr>
+      `;
+
+      tbody.querySelectorAll('.team-plan-cell').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          openPlanCellModal(e.currentTarget.dataset.emp, e.currentTarget.dataset.iso);
+        });
+      });
+    }
+
+    function renderTimesheetsView() {
+      const sel = document.getElementById('ts-emp-filter');
+      sel.innerHTML = '<option value="ALL">👥 Alle Mitarbeiterinnen</option>';
+      settingsDB.employees.forEach(emp => {
+        const opt = document.createElement('option');
+        opt.value = emp.id;
+        opt.textContent = emp.name;
+        sel.appendChild(opt);
+      });
+      if (tsSelectedEmpFilter !== 'ALL' && !getEmployeeById(tsSelectedEmpFilter)) {
+        tsSelectedEmpFilter = 'ALL';
+      }
+      sel.value = tsSelectedEmpFilter;
+
+      document.getElementById('ts-month-title').textContent = `${MONTH_NAMES[tsMonth]} ${tsYear}`;
+      document.getElementById('btn-print-ts-single').classList.toggle('hidden', tsSelectedEmpFilter === 'ALL');
+
+      if (tsSelectedEmpFilter === 'ALL') renderTimesheetsAllEmployees();
+      else renderTimesheetSingleEmployee(tsSelectedEmpFilter);
+    }
+
+    function getMonthlySummaryForEmployee(empId, year, month) {
+      const store = ensureEmpStore(empId);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      let ist = 0, plan = 0, workDays = 0, urlaub = 0, krank = 0, fortb = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = toISODate(new Date(year, month, d));
+        const e = store.entries[iso];
+        const p = store.plan[iso];
+        const hIst = calcEntryHours(e);
+        const hPlan = calcPlanHours(p, iso);
+        ist += hIst;
+        plan += hPlan;
+        if (hIst > 0) workDays++;
+
+        const st = (e && e.status && e.status !== 'WORK') ? e.status : (p && p.status ? p.status : 'WORK');
+        if (st === 'URLAUB') urlaub++;
+        else if (st === 'KRANK') krank++;
+        else if (st === 'FORTBILDUNG') fortb++;
+      }
+
+      return {
+        ist: Math.round(ist * 100) / 100,
+        plan: Math.round(plan * 100) / 100,
+        diff: Math.round((ist - plan) * 100) / 100,
+        workDays, urlaub, krank, fortb
+      };
+    }
+
+    function renderTimesheetsAllEmployees() {
+      const kpiGrid = document.getElementById('ts-kpi-grid');
+      const thead = document.getElementById('ts-table-thead');
+      const tbody = document.getElementById('ts-table-tbody');
+      const tfoot = document.getElementById('ts-table-tfoot');
+
+      let totalIst = 0, totalPlan = 0, totalUrlaub = 0, totalKrank = 0;
+      const rows = settingsDB.employees.map(emp => {
+        const s = getMonthlySummaryForEmployee(emp.id, tsYear, tsMonth);
+        totalIst += s.ist; totalPlan += s.plan; totalUrlaub += s.urlaub; totalKrank += s.krank;
+        return { emp, s };
+      });
+      const totalDiff = Math.round((totalIst - totalPlan) * 100) / 100;
+
+      kpiGrid.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Team Ist-Stunden</div>
+          <div class="text-2xl font-black text-slate-900 dark:text-white mt-1">${fmtHours(totalIst)} h</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Team Plan-Stunden</div>
+          <div class="text-2xl font-black text-slate-600 dark:text-slate-300 mt-1">${fmtHours(totalPlan)} h</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Gesamt-Differenz</div>
+          <div class="text-2xl font-black mt-1 ${totalDiff >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtHours(totalDiff, true)} h</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Urlaub / Krank</div>
+          <div class="text-2xl font-black text-slate-900 dark:text-white mt-1">${totalUrlaub} / ${totalKrank} <span class="text-xs font-bold text-slate-400">Tg.</span></div>
+        </div>
+      `;
+
+      thead.innerHTML = `
+        <tr>
+          <th class="py-3 px-4">Mitarbeiterin</th>
+          <th class="py-3 px-3 text-center">Tage</th>
+          <th class="py-3 px-3 text-right">Ist-Std.</th>
+          <th class="py-3 px-3 text-right">Plan-Std.</th>
+          <th class="py-3 px-3 text-right">Differenz</th>
+          <th class="py-3 px-3 text-center">Urlaub</th>
+          <th class="py-3 px-3 text-center">Krank</th>
+          <th class="py-3 px-4 text-right">Aktion</th>
+        </tr>
+      `;
+
+      tbody.innerHTML = '';
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400">Keine Mitarbeiterinnen vorhanden.</td></tr>';
+      }
+
+      rows.forEach(({ emp, s }) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/40 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full text-white text-xs font-extrabold flex items-center justify-center shrink-0" style="background:${escapeHTML(emp.color || '#0d9488')}">${escapeHTML(emp.short || emp.name.slice(0,2).toUpperCase())}</span>
+              <span class="font-bold text-slate-900 dark:text-white">${escapeHTML(emp.name)}</span>
+            </div>
+          </td>
+          <td class="py-3 px-3 text-center font-semibold">${s.workDays}</td>
+          <td class="py-3 px-3 text-right font-mono font-extrabold">${fmtHours(s.ist)} h</td>
+          <td class="py-3 px-3 text-right font-mono text-slate-500">${fmtHours(s.plan)} h</td>
+          <td class="py-3 px-3 text-right font-mono font-bold ${s.diff > 0 ? 'text-emerald-600' : (s.diff < 0 ? 'text-rose-600' : 'text-slate-400')}">${fmtHours(s.diff, true)} h</td>
+          <td class="py-3 px-3 text-center">${s.urlaub || '—'}</td>
+          <td class="py-3 px-3 text-center">${s.krank || '—'}</td>
+          <td class="py-3 px-4 text-right">
+            <button type="button" data-open-emp="${emp.id}" class="px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-extrabold hover:bg-brand-100 transition">Zeiten öffnen →</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-3 px-4">Gesamt Team</td>
+          <td class="py-3 px-3"></td>
+          <td class="py-3 px-3 text-right font-mono">${fmtHours(totalIst)} h</td>
+          <td class="py-3 px-3 text-right font-mono">${fmtHours(totalPlan)} h</td>
+          <td class="py-3 px-3 text-right font-mono ${totalDiff >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtHours(totalDiff, true)} h</td>
+          <td class="py-3 px-3 text-center">${totalUrlaub}</td>
+          <td class="py-3 px-3 text-center">${totalKrank}</td>
+          <td class="py-3 px-4"></td>
+        </tr>
+      `;
+
+      tbody.querySelectorAll('[data-open-emp]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          tsSelectedEmpFilter = e.currentTarget.dataset.openEmp;
+          renderTimesheetsView();
+        });
+      });
+    }
+
+    function renderTimesheetSingleEmployee(empId) {
+      const store = ensureEmpStore(empId);
+      const s = getMonthlySummaryForEmployee(empId, tsYear, tsMonth);
+      const kpiGrid = document.getElementById('ts-kpi-grid');
+
+      kpiGrid.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Ist-Stunden</div>
+          <div class="text-2xl font-black text-slate-900 dark:text-white mt-1">${fmtHours(s.ist)} h</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Plan-Stunden</div>
+          <div class="text-2xl font-black text-slate-600 dark:text-slate-300 mt-1">${fmtHours(s.plan)} h</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Differenz</div>
+          <div class="text-2xl font-black mt-1 ${s.diff >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtHours(s.diff, true)} h</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Urlaub / Krank</div>
+          <div class="text-2xl font-black text-slate-900 dark:text-white mt-1">${s.urlaub} / ${s.krank} <span class="text-xs font-bold text-slate-400">Tg.</span></div>
+        </div>
+      `;
+
+      const thead = document.getElementById('ts-table-thead');
+      thead.innerHTML = `
+        <tr>
+          <th class="py-3 px-4">Datum</th>
+          <th class="py-3 px-3">Plan</th>
+          <th class="py-3 px-3">Gestochene Zeiten</th>
+          <th class="py-3 px-3">Status / Notiz</th>
+          <th class="py-3 px-3 text-right">Ist</th>
+          <th class="py-3 px-3 text-right">Plan</th>
+          <th class="py-3 px-3 text-right">Diff</th>
+          <th class="py-3 px-3 text-right">✏️</th>
+        </tr>
+      `;
+
+      const tbody = document.getElementById('ts-table-tbody');
+      tbody.innerHTML = '';
+      const daysInMonth = new Date(tsYear, tsMonth + 1, 0).getDate();
+      const todayIso = toISODate(new Date());
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(tsYear, tsMonth, d);
+        const iso = toISODate(dateObj);
+        const isWe = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+        const isToday = iso === todayIso;
+        const e = store.entries[iso];
+        const p = store.plan[iso];
+
+        const hIst = calcEntryHours(e);
+        const hPlan = calcPlanHours(p, iso);
+        const diff = Math.round((hIst - hPlan) * 100) / 100;
+        const pDesc = describePlan(p, iso);
+
+        const blocksText = e && Array.isArray(e.blocks) && e.blocks.length
+          ? e.blocks.map(b => `${b.in || '--'}–${b.out || '--'}`).join(' &nbsp;|&nbsp; ')
+          : '<span class="text-slate-400">—</span>';
+
+        const st = (e && e.status) ? e.status : 'WORK';
+        const stBadge = st !== 'WORK'
+          ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${STATUS_META[st].badge}">${STATUS_META[st].label}</span>`
+          : '';
+        const noteHtml = e && e.note ? `<span class="text-xs text-slate-500 ml-1">${escapeHTML(e.note)}</span>` : '';
+
+        const tr = document.createElement('tr');
+        tr.className = `cursor-pointer hover:bg-brand-50/50 dark:hover:bg-slate-800/50 transition ${isToday ? 'bg-brand-50/60 dark:bg-brand-900/20' : (isWe ? 'bg-slate-50/70 dark:bg-slate-900/40' : '')}`;
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 font-bold whitespace-nowrap">${WD_SHORT[dateObj.getDay()]}, ${String(d).padStart(2, '0')}.${String(tsMonth + 1).padStart(2, '0')}.</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${pDesc.cls}">${escapeHTML(pDesc.short)}</span></td>
+          <td class="py-2.5 px-3 font-mono text-xs font-semibold">${blocksText}</td>
+          <td class="py-2.5 px-3">${stBadge}${noteHtml}</td>
+          <td class="py-2.5 px-3 text-right font-mono font-extrabold">${hIst > 0 ? fmtHours(hIst) : ''}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-slate-500">${hPlan > 0 ? fmtHours(hPlan) : ''}</td>
+          <td class="py-2.5 px-3 text-right font-mono font-bold ${diff > 0 ? 'text-emerald-600' : (diff < 0 ? 'text-rose-600' : 'text-slate-300')}">${(hIst > 0 || hPlan > 0) ? fmtHours(diff, true) : ''}</td>
+          <td class="py-2.5 px-3 text-right text-slate-400">✏️</td>
+        `;
+        tr.addEventListener('click', () => openEntryEditModal(empId, iso));
+        tbody.appendChild(tr);
+      }
+
+      const tfoot = document.getElementById('ts-table-tfoot');
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="4" class="py-3 px-4">Summe ${MONTH_NAMES[tsMonth]} ${tsYear}</td>
+          <td class="py-3 px-3 text-right font-mono">${fmtHours(s.ist)} h</td>
+          <td class="py-3 px-3 text-right font-mono">${fmtHours(s.plan)} h</td>
+          <td class="py-3 px-3 text-right font-mono ${s.diff >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtHours(s.diff, true)} h</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    /********************************************************************
+     * MODALS: ZEITEINTRAG & PLAN-ZELLE BEARBEITEN
+     ********************************************************************/
+    let modalEntryCtx = { empId: '', iso: '', draft: null };
+
+    function openEntryEditModal(empId, iso) {
+      const emp = getEmployeeById(empId);
+      const store = ensureEmpStore(empId);
+      const existing = store.entries[iso];
+      modalEntryCtx = {
+        empId, iso,
+        draft: existing ? JSON.parse(JSON.stringify(existing)) : { status: 'WORK', blocks: [{ in: '', out: '' }], note: '' }
+      };
+      if (!Array.isArray(modalEntryCtx.draft.blocks)) modalEntryCtx.draft.blocks = [];
+      if (modalEntryCtx.draft.blocks.length === 0) modalEntryCtx.draft.blocks.push({ in: '', out: '' });
+
+      document.getElementById('modal-entry-title').textContent = `Zeiten bearbeiten – ${emp ? emp.name : ''}`;
+      document.getElementById('modal-entry-subtitle').textContent = formatDateDE(iso);
+      document.getElementById('modal-entry-status').value = modalEntryCtx.draft.status || 'WORK';
+      document.getElementById('modal-entry-note').value = modalEntryCtx.draft.note || '';
+
+      renderModalEntryBlocks();
+      document.getElementById('modal-edit-entry').classList.remove('hidden');
+    }
+
+    function renderModalEntryBlocks() {
+      const container = document.getElementById('modal-entry-blocks');
+      container.innerHTML = '';
+      modalEntryCtx.draft.blocks.forEach((b, idx) => {
+        const div = document.createElement('div');
+        div.className = 'grid grid-cols-11 gap-2 items-center';
+        div.innerHTML = `
+          <input type="time" data-m-idx="${idx}" data-m-field="in" value="${escapeHTML(b.in || '')}" class="col-span-5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm">
+          <input type="time" data-m-idx="${idx}" data-m-field="out" value="${escapeHTML(b.out || '')}" class="col-span-5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm">
+          <button type="button" data-m-del="${idx}" class="col-span-1 text-rose-500 font-bold text-center">✕</button>
+        `;
+        container.appendChild(div);
+      });
+
+      container.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const i = parseInt(e.target.dataset.mIdx, 10);
+          modalEntryCtx.draft.blocks[i][e.target.dataset.mField] = e.target.value;
+        });
+      });
+      container.querySelectorAll('[data-m-del]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          modalEntryCtx.draft.blocks.splice(parseInt(e.currentTarget.dataset.mDel, 10), 1);
+          renderModalEntryBlocks();
+        });
+      });
+    }
+
+    let modalPlanCtx = { empId: '', iso: '', morning: false, afternoon: false };
+
+    function openPlanCellModal(empId, iso) {
+      const emp = getEmployeeById(empId);
+      const store = ensureEmpStore(empId);
+      const existing = store.plan[iso] || { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
+      const ph = getPracticeDayHours(parseISODate(iso).getDay());
+
+      modalPlanCtx = { empId, iso, morning: !!existing.morning, afternoon: !!existing.afternoon };
+      document.getElementById('modal-plan-title').textContent = `Plan – ${emp ? emp.name : ''}`;
+      document.getElementById('modal-plan-subtitle').textContent = formatDateDE(iso);
+      document.getElementById('mp-morning-hours').textContent = ph.mOn ? `${ph.mStart}–${ph.mEnd}` : 'Praxis zu';
+      document.getElementById('mp-afternoon-hours').textContent = ph.aOn ? `${ph.aStart}–${ph.aEnd}` : 'Praxis zu';
+      document.getElementById('mp-status').value = existing.status || 'WORK';
+      document.getElementById('mp-custom-start').value = existing.customStart || '';
+      document.getElementById('mp-custom-end').value = existing.customEnd || '';
+      document.getElementById('mp-note').value = existing.note || '';
+
+      updatePlanModalToggleStyles();
+      document.getElementById('modal-edit-plan').classList.remove('hidden');
+    }
+
+    function updatePlanModalToggleStyles() {
+      const mBtn = document.getElementById('mp-toggle-morning');
+      const aBtn = document.getElementById('mp-toggle-afternoon');
+      mBtn.className = modalPlanCtx.morning
+        ? 'py-3 px-3 rounded-2xl border-2 border-amber-400 bg-amber-50 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200 text-xs font-extrabold transition flex flex-col items-center gap-0.5'
+        : 'py-3 px-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold transition flex flex-col items-center gap-0.5';
+      aBtn.className = modalPlanCtx.afternoon
+        ? 'py-3 px-3 rounded-2xl border-2 border-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-900 dark:text-indigo-200 text-xs font-extrabold transition flex flex-col items-center gap-0.5'
+        : 'py-3 px-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold transition flex flex-col items-center gap-0.5';
+    }
+
+    /********************************************************************
+     * ANSICHT 4: EINSTELLUNGEN
+     ********************************************************************/
+    function renderSettingsView() {
+      // Aktive Benutzerin Dropdown
+      const uSel = document.getElementById('setting-active-user');
+      uSel.innerHTML = '<option value="">— Bitte wählen —</option>';
+      settingsDB.employees.forEach(emp => {
+        const opt = document.createElement('option');
+        opt.value = emp.id;
+        opt.textContent = emp.name;
+        uSel.appendChild(opt);
+      });
+      uSel.value = activeUserId;
+
+      document.getElementById('setting-practice-name').value = settingsDB.practiceName || '';
+      applyTheme(settingsDB.theme || 'system');
+
+      // Mitarbeiter-Liste
+      document.getElementById('emp-count-badge').textContent = settingsDB.employees.length;
+      const empList = document.getElementById('settings-emp-list');
+      empList.innerHTML = '';
+      if (settingsDB.employees.length === 0) {
+        empList.innerHTML = '<div class="text-xs text-slate-400 italic py-2">Noch keine Mitarbeiterinnen angelegt.</div>';
+      }
+      settingsDB.employees.forEach(emp => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-full text-white text-xs font-extrabold flex items-center justify-center shrink-0" style="background:${escapeHTML(emp.color || '#0d9488')}">${escapeHTML(emp.short || emp.name.slice(0,2).toUpperCase())}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-sm truncate">${escapeHTML(emp.name)}</div>
+              <div class="text-[11px] text-slate-400">${emp.weeklyHours ? emp.weeklyHours + ' Std./Wo' : 'Teilzeit / Flexibel'}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-edit-emp="${emp.id}" class="w-8 h-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs hover:border-brand-400">✏️</button>
+            <button type="button" data-del-emp="${emp.id}" class="w-8 h-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-rose-500 hover:border-rose-400">🗑️</button>
+          </div>
+        `;
+        empList.appendChild(row);
+      });
+
+      empList.querySelectorAll('[data-edit-emp]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const emp = getEmployeeById(e.currentTarget.dataset.editEmp);
+          if (!emp) return;
+          document.getElementById('edit-emp-id').value = emp.id;
+          document.getElementById('edit-emp-name').value = emp.name;
+          document.getElementById('edit-emp-short').value = emp.short || '';
+          document.getElementById('edit-emp-hours').value = emp.weeklyHours || '';
+          document.getElementById('edit-emp-color').value = emp.color || '#0d9488';
+          document.getElementById('modal-edit-emp').classList.remove('hidden');
+        });
+      });
+
+      empList.querySelectorAll('[data-del-emp]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.currentTarget.dataset.delEmp;
+          const emp = getEmployeeById(id);
+          if (!emp) return;
+          if (!confirm(`Mitarbeiterin "${emp.name}" wirklich aus der Liste entfernen?`)) return;
+          settingsDB.employees = settingsDB.employees.filter(x => x.id !== id);
+          if (activeUserId === id) {
+            activeUserId = '';
+            localStorage.removeItem(STORAGE_KEYS.ACTIVE_USER);
+          }
+          saveSettingsAndSync(true);
+          renderSettingsView();
+          showToast('Mitarbeiterin entfernt');
+        });
+      });
+
+      // Praxis-Öffnungszeiten (Mo-So, 2 Blöcke)
+      const hCont = document.getElementById('settings-hours-container');
+      hCont.innerHTML = '';
+      WD_ORDER.forEach(wd => {
+        const ph = getPracticeDayHours(wd);
+        const mH = ph.mOn ? calcBlockMinutes(ph.mStart, ph.mEnd) / 60 : 0;
+        const aH = ph.aOn ? calcBlockMinutes(ph.aStart, ph.aEnd) / 60 : 0;
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col gap-2.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-200/70 dark:border-slate-700 pb-1.5">
+            <span class="font-extrabold text-sm">${WD_FULL[wd]}</span>
+            <span class="text-xs font-bold text-brand-600 dark:text-brand-400">${fmtHours(mH + aH)} h</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+              <input type="checkbox" data-wd="${wd}" data-key="mOn" ${ph.mOn ? 'checked' : ''} class="hr-input accent-teal-600"> ☀️ Vormittag
+            </label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input type="time" data-wd="${wd}" data-key="mStart" value="${ph.mStart}" class="hr-input px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+              <input type="time" data-wd="${wd}" data-key="mEnd" value="${ph.mEnd}" class="hr-input px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+              <input type="checkbox" data-wd="${wd}" data-key="aOn" ${ph.aOn ? 'checked' : ''} class="hr-input accent-teal-600"> 🌤️ Nachmittag
+            </label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input type="time" data-wd="${wd}" data-key="aStart" value="${ph.aStart}" class="hr-input px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+              <input type="time" data-wd="${wd}" data-key="aEnd" value="${ph.aEnd}" class="hr-input px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+            </div>
+          </div>
+        `;
+        hCont.appendChild(card);
+      });
+
+      // Rundung
+      document.getElementById('round-interval').value = settingsDB.rounding.interval;
+      document.getElementById('round-threshold').value = settingsDB.rounding.threshold;
+      document.getElementById('round-in-mode').value = settingsDB.rounding.inMode;
+      document.getElementById('round-out-mode').value = settingsDB.rounding.outMode;
+      renderRoundingPreview();
+
+      // Drive
+      document.getElementById('drive-auto-sync').checked = !!settingsDB.driveAuto;
+      document.getElementById('drive-url-input').value = settingsDB.driveUrl || '';
+      document.getElementById('drive-folder-input').value = settingsDB.driveFolder || 'AppDaten/PraxisZeit';
+    }
+
+    function renderRoundingPreview() {
+      const cfg = {
+        interval: parseInt(document.getElementById('round-interval').value, 10) || 15,
+        threshold: parseInt(document.getElementById('round-threshold').value, 10) || 0,
+        inMode: document.getElementById('round-in-mode').value,
+        outMode: document.getElementById('round-out-mode').value
+      };
+      const exIn1 = roundTimeStr('07:04', 'in', cfg);
+      const exIn2 = roundTimeStr('07:08', 'in', cfg);
+      const exOut1 = roundTimeStr('12:34', 'out', cfg);
+      const exOut2 = roundTimeStr('12:39', 'out', cfg);
+
+      document.getElementById('rounding-live-examples').innerHTML = `
+        <div class="font-extrabold text-slate-600 dark:text-slate-300">Live-Beispiel:</div>
+        <div>🟢 Kommen: <b>07:04 → ${exIn1}</b> &nbsp;|&nbsp; <b>07:08 → ${exIn2}</b></div>
+        <div>🔴 Gehen: <b>12:34 → ${exOut1}</b> &nbsp;|&nbsp; <b>12:39 → ${exOut2}</b></div>
+      `;
+    }
+
+    /********************************************************************
+     * DRUCKFUNKTIONEN (1080p PC & A4) & CSV/JSON EXPORT
+     ********************************************************************/
+    function triggerPrint(orientation, htmlContent) {
+      document.getElementById('print-page-style').textContent = `@page { size: A4 ${orientation}; margin: 12mm; }`;
+      document.getElementById('print-area').innerHTML = htmlContent;
+      setTimeout(() => window.print(), 60);
+    }
+
+    function printWeeklyTeamPlan() {
+      const kw = getISOWeek(ovMondayDate);
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        days.push(new Date(ovMondayDate.getFullYear(), ovMondayDate.getMonth(), ovMondayDate.getDate() + i));
+      }
+      const rangeStr = `${formatShortDate(days[0])}${days[0].getFullYear()} – ${formatShortDate(days[6])}${days[6].getFullYear()}`;
+      const mCnt = [0,0,0,0,0,0,0], aCnt = [0,0,0,0,0,0,0];
+
+      const rowsHtml = settingsDB.employees.map(emp => {
+        const store = ensureEmpStore(emp.id);
+        let sumH = 0;
+        const cols = days.map((d, idx) => {
+          const iso = toISODate(d);
+          const p = store.plan[iso];
+          const desc = describePlan(p, iso);
+          sumH += calcPlanHours(p, iso);
+          if (p && (p.status || 'WORK') === 'WORK') {
+            if (p.morning || p.customStart) mCnt[idx]++;
+            if (p.afternoon) aCnt[idx]++;
+          }
+          return `<td style="text-align:center;"><strong>${escapeHTML(desc.text)}</strong>${p && p.note ? `<br><span style="font-size:9px;color:#64748b;">${escapeHTML(p.note)}</span>` : ''}</td>`;
+        }).join('');
+        return `<tr><td><strong>${escapeHTML(emp.name)}</strong></td>${cols}<td style="text-align:right;"><strong>${fmtHours(sumH)} h</strong></td></tr>`;
+      }).join('');
+
+      const html = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0f766e;padding-bottom:8px;margin-bottom:10px;">
+          <div>
+            <div style="font-size:18px;font-weight:900;color:#0f766e;">${escapeHTML(settingsDB.practiceName)}</div>
+            <div style="font-size:13px;font-weight:700;">Team-Wochenplan – KW ${kw} (${rangeStr})</div>
+          </div>
+          <div style="font-size:10px;color:#64748b;">Gedruckt am ${formatDateDE(toISODate(new Date()))}</div>
+        </div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width:18%;">Mitarbeiterin</th>
+              ${days.map(d => `<th style="text-align:center;">${WD_SHORT[d.getDay()]} ${formatShortDate(d)}</th>`).join('')}
+              <th style="text-align:right;width:9%;">Summe</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot>
+            <tr>
+              <th>Besetzung (Früh / Nachm.)</th>
+              ${days.map((_, i) => `<th style="text-align:center;">${mCnt[i]} / ${aCnt[i]}</th>`).join('')}
+              <th></th>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+      triggerPrint('landscape', html);
+    }
+
+    function buildSingleEmployeeTimesheetHTML(emp, year, month, pageBreak = false) {
+      const store = ensureEmpStore(emp.id);
+      const s = getMonthlySummaryForEmployee(emp.id, year, month);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      let rows = '';
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(year, month, d);
+        const iso = toISODate(dateObj);
+        const e = store.entries[iso];
+        const p = store.plan[iso];
+        const hIst = calcEntryHours(e);
+        const hPlan = calcPlanHours(p, iso);
+        const diff = Math.round((hIst - hPlan) * 100) / 100;
+        const pDesc = describePlan(p, iso);
+        const b1 = e && e.blocks && e.blocks[0] ? `${e.blocks[0].in || '--'} – ${e.blocks[0].out || '--'}` : '';
+        const b2 = e && e.blocks && e.blocks[1] ? `${e.blocks[1].in || '--'} – ${e.blocks[1].out || '--'}` : '';
+        const extra = e && e.blocks && e.blocks.length > 2 ? e.blocks.slice(2).map(b => `${b.in || '--'}–${b.out || '--'}`).join(', ') : '';
+        const st = e && e.status && e.status !== 'WORK' ? STATUS_META[e.status].label : '';
+        const note = [st, extra, e && e.note ? e.note : ''].filter(Boolean).join(' · ');
+        const isWe = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+
+        rows += `
+          <tr style="${isWe ? 'background:#f8fafc;' : ''}">
+            <td><strong>${WD_SHORT[dateObj.getDay()]}</strong>, ${String(d).padStart(2, '0')}.${String(month + 1).padStart(2, '0')}.</td>
+            <td>${escapeHTML(pDesc.text)}</td>
+            <td style="font-family:monospace;">${escapeHTML(b1)}</td>
+            <td style="font-family:monospace;">${escapeHTML(b2)}</td>
+            <td>${escapeHTML(note)}</td>
+            <td style="text-align:right;font-family:monospace;"><strong>${hIst > 0 ? fmtHours(hIst) : ''}</strong></td>
+            <td style="text-align:right;font-family:monospace;">${hPlan > 0 ? fmtHours(hPlan) : ''}</td>
+            <td style="text-align:right;font-family:monospace;">${(hIst > 0 || hPlan > 0) ? fmtHours(diff, true) : ''}</td>
+          </tr>
+        `;
+      }
+
+      return `
+        <div class="${pageBreak ? 'print-page-break' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0f766e;padding-bottom:6px;margin-bottom:8px;">
+            <div>
+              <div style="font-size:16px;font-weight:900;color:#0f766e;">${escapeHTML(settingsDB.practiceName)}</div>
+              <div style="font-size:13px;font-weight:700;">Arbeitszeitnachweis: ${escapeHTML(emp.name)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:13px;font-weight:800;">${MONTH_NAMES[month]} ${year}</div>
+              <div style="font-size:10px;color:#64748b;">Ist: ${fmtHours(s.ist)} h | Plan: ${fmtHours(s.plan)} h | Diff: ${fmtHours(s.diff, true)} h</div>
+            </div>
+          </div>
+
+          <table class="print-table">
+            <thead>
+              <tr>
+                <th style="width:13%;">Datum</th>
+                <th style="width:14%;">Plan</th>
+                <th style="width:15%;">Block 1</th>
+                <th style="width:15%;">Block 2</th>
+                <th>Status / Notiz</th>
+                <th style="width:8%;text-align:right;">Ist</th>
+                <th style="width:8%;text-align:right;">Plan</th>
+                <th style="width:8%;text-align:right;">Diff</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+            <tfoot>
+              <tr>
+                <th colspan="5">Monatssumme (Urlaub: ${s.urlaub} Tg. · Krank: ${s.krank} Tg.)</th>
+                <th style="text-align:right;">${fmtHours(s.ist)} h</th>
+                <th style="text-align:right;">${fmtHours(s.plan)} h</th>
+                <th style="text-align:right;">${fmtHours(s.diff, true)} h</th>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="print-avoid-break" style="display:flex;justify-content:space-between;margin-top:26px;gap:40px;font-size:10px;">
+            <div style="flex:1;border-top:1px solid #334155;padding-top:4px;">Datum, Unterschrift Mitarbeiterin (${escapeHTML(emp.name)})</div>
+            <div style="flex:1;border-top:1px solid #334155;padding-top:4px;">Datum, Unterschrift Praxisleitung</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function printSingleTimesheet() {
+      const emp = getEmployeeById(tsSelectedEmpFilter);
+      if (!emp) return;
+      triggerPrint('portrait', buildSingleEmployeeTimesheetHTML(emp, tsYear, tsMonth, false));
+    }
+
+    function printAllTimesheets() {
+      if (settingsDB.employees.length === 0) return;
+      let totalIst = 0, totalPlan = 0;
+      const summaryRows = settingsDB.employees.map(emp => {
+        const s = getMonthlySummaryForEmployee(emp.id, tsYear, tsMonth);
+        totalIst += s.ist; totalPlan += s.plan;
+        return `
+          <tr>
+            <td><strong>${escapeHTML(emp.name)}</strong></td>
+            <td style="text-align:center;">${s.workDays}</td>
+            <td style="text-align:right;font-family:monospace;"><strong>${fmtHours(s.ist)} h</strong></td>
+            <td style="text-align:right;font-family:monospace;">${fmtHours(s.plan)} h</td>
+            <td style="text-align:right;font-family:monospace;">${fmtHours(s.diff, true)} h</td>
+            <td style="text-align:center;">${s.urlaub}</td>
+            <td style="text-align:center;">${s.krank}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const coverHtml = `
+        <div class="print-page-break">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0f766e;padding-bottom:8px;margin-bottom:12px;">
+            <div>
+              <div style="font-size:18px;font-weight:900;color:#0f766e;">${escapeHTML(settingsDB.practiceName)}</div>
+              <div style="font-size:14px;font-weight:700;">Gesamtübersicht Arbeitszeiten – ${MONTH_NAMES[tsMonth]} ${tsYear}</div>
+            </div>
+            <div style="font-size:10px;color:#64748b;">Gedruckt am ${formatDateDE(toISODate(new Date()))}</div>
+          </div>
+          <table class="print-table">
+            <thead>
+              <tr>
+                <th>Mitarbeiterin</th>
+                <th style="text-align:center;">Arbeitstage</th>
+                <th style="text-align:right;">Ist-Stunden</th>
+                <th style="text-align:right;">Plan-Stunden</th>
+                <th style="text-align:right;">Differenz</th>
+                <th style="text-align:center;">Urlaub (Tg.)</th>
+                <th style="text-align:center;">Krank (Tg.)</th>
+              </tr>
+            </thead>
+            <tbody>${summaryRows}</tbody>
+            <tfoot>
+              <tr>
+                <th>Gesamt Team</th>
+                <th></th>
+                <th style="text-align:right;">${fmtHours(totalIst)} h</th>
+                <th style="text-align:right;">${fmtHours(totalPlan)} h</th>
+                <th style="text-align:right;">${fmtHours(totalIst - totalPlan, true)} h</th>
+                <th colspan="2"></th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      `;
+
+      const detailPages = settingsDB.employees.map((emp, idx) =>
+        buildSingleEmployeeTimesheetHTML(emp, tsYear, tsMonth, idx < settingsDB.employees.length - 1)
+      ).join('');
+
+      triggerPrint('portrait', coverHtml + detailPages);
+    }
+
+    function exportMonthCSV() {
+      const targetEmps = tsSelectedEmpFilter === 'ALL'
+        ? settingsDB.employees
+        : settingsDB.employees.filter(e => e.id === tsSelectedEmpFilter);
+      const rows = [['Mitarbeiterin', 'Datum', 'Plan', 'Block 1', 'Block 2', 'Status', 'Ist (h)', 'Plan (h)', 'Diff (h)', 'Notiz']];
+      const daysInMonth = new Date(tsYear, tsMonth + 1, 0).getDate();
+
+      targetEmps.forEach(emp => {
+        const store = ensureEmpStore(emp.id);
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = toISODate(new Date(tsYear, tsMonth, d));
+          const e = store.entries[iso];
+          const p = store.plan[iso];
+          const hIst = calcEntryHours(e);
+          const hPlan = calcPlanHours(p, iso);
+          const b1 = e && e.blocks && e.blocks[0] ? `${e.blocks[0].in || ''}-${e.blocks[0].out || ''}` : '';
+          const b2 = e && e.blocks && e.blocks[1] ? `${e.blocks[1].in || ''}-${e.blocks[1].out || ''}` : '';
+          rows.push([
+            emp.name, iso, describePlan(p, iso).text, b1, b2,
+            e && e.status ? STATUS_META[e.status].label : '',
+            fmtHours(hIst), fmtHours(hPlan), fmtHours(hIst - hPlan),
+            (e && e.note ? e.note : '').replace(/;/g, ',')
+          ]);
+        }
+      });
+
+      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `PraxisZeit_${MONTH_NAMES[tsMonth]}_${tsYear}.csv`;
+      a.click();
+    }
+
+    function downloadFullBackupJSON() {
+      const payload = {
+        app: 'PraxisZeit',
+        exportedAt: new Date().toISOString(),
+        settings: settingsDB,
+        employeesData: empDataDB
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `PraxisZeit_Backup_${toISODate(new Date())}.json`;
+      a.click();
+      showToast('Backup heruntergeladen');
+    }
+
+    function restoreFullBackupJSON(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data.settings || !data.employeesData) throw new Error('Ungültige Backup-Datei');
+          settingsDB = Object.assign(defaultSettings(), data.settings);
+          empDataDB = data.employeesData;
+          saveJSON(STORAGE_KEYS.SETTINGS, settingsDB);
+          saveJSON(STORAGE_KEYS.EMPDATA, empDataDB);
+          showToast('Backup wiederhergestellt!');
+          if (settingsDB.driveAuto && settingsDB.driveUrl) syncPushAllToDrive(false);
+          updateBrandAndUserUI();
+          refreshActiveView();
+          checkActiveUserRequired();
+        } catch (err) {
+          showToast('Fehler beim Wiederherstellen: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    /********************************************************************
+     * INITIALISIERUNG & EVENT LISTENER
+     ********************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(settingsDB.theme || 'system');
+      updateBrandAndUserUI();
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+
+      // Navigation
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.nav));
+      });
+
+      // Benutzer wechseln
+      document.getElementById('btn-sidebar-switch-user').addEventListener('click', () => openUserSelectModal(true));
+      document.getElementById('btn-mobile-switch-user').addEventListener('click', () => openUserSelectModal(true));
+      document.getElementById('btn-close-user-modal').addEventListener('click', () => document.getElementById('modal-user-select').classList.add('hidden'));
+
+      // Quick-Onboarding bei leerer App
+      document.getElementById('btn-quick-drive-connect').addEventListener('click', async () => {
+        const url = document.getElementById('quick-drive-url').value.trim();
+        if (!url) { showToast('Bitte URL eingeben', 'error'); return; }
+        settingsDB.driveUrl = url;
+        settingsDB.driveAuto = true;
+        saveJSON(STORAGE_KEYS.SETTINGS, settingsDB);
+        const ok = await syncPullAllFromDrive(false, true);
+        if (ok) openUserSelectModal(false);
+      });
+
+      document.getElementById('btn-quick-create-emp').addEventListener('click', () => {
+        const name = document.getElementById('quick-first-emp-name').value.trim();
+        if (!name) return;
+        const id = 'emp_' + Date.now();
+        const short = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        settingsDB.employees.push({ id, name, short, color: '#0d9488', weeklyHours: 20 });
+        saveSettingsAndSync(true);
+        setActiveUser(id);
+        showToast(`Willkommen, ${name}!`);
+      });
+
+      // Quick Sync Buttons
+      document.getElementById('btn-desktop-quick-sync').addEventListener('click', () => syncPullAllFromDrive(false, false));
+      document.getElementById('btn-mobile-quick-sync').addEventListener('click', () => syncPullAllFromDrive(false, false));
+
+      // Stempeln Events
+      document.getElementById('btn-quick-in').addEventListener('click', () => quickPunch('in'));
+      document.getElementById('btn-quick-out').addEventListener('click', () => quickPunch('out'));
+
+      document.getElementById('btn-day-prev').addEventListener('click', () => {
+        const d = parseISODate(selectedPunchDate); d.setDate(d.getDate() - 1);
+        selectedPunchDate = toISODate(d); renderPunchView();
+      });
+      document.getElementById('btn-day-next').addEventListener('click', () => {
+        const d = parseISODate(selectedPunchDate); d.setDate(d.getDate() + 1);
+        selectedPunchDate = toISODate(d); renderPunchView();
+      });
+      document.getElementById('btn-day-today').addEventListener('click', () => {
+        selectedPunchDate = toISODate(new Date()); renderPunchView();
+      });
+      document.getElementById('editor-date-input').addEventListener('change', (e) => {
+        if (e.target.value) { selectedPunchDate = e.target.value; renderPunchView(); }
+      });
+
+      document.querySelectorAll('#editor-status-pills .status-pill').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          if (!punchDraft) return;
+          punchDraft.status = e.currentTarget.dataset.status;
+          renderEditorStatusPills();
+        });
+      });
+
+      document.getElementById('btn-add-block').addEventListener('click', () => {
+        if (!punchDraft) return;
+        punchDraft.blocks.push({ in: '', out: '' });
+        renderEditorBlocks();
+      });
+
+      document.getElementById('btn-fill-from-plan').addEventListener('click', () => {
+        if (!activeUserId || !punchDraft) return;
+        const store = ensureEmpStore(activeUserId);
+        const p = store.plan[selectedPunchDate];
+        if (!p) { showToast('Kein Plan für diesen Tag vorhanden', 'info'); return; }
+        const ph = getPracticeDayHours(parseISODate(selectedPunchDate).getDay());
+        const blocks = [];
+        if (p.customStart && p.customEnd) {
+          blocks.push({ in: p.customStart, out: p.customEnd });
+        } else {
+          if (p.morning && ph.mOn) blocks.push({ in: ph.mStart, out: ph.mEnd });
+          if (p.afternoon && ph.aOn) blocks.push({ in: ph.aStart, out: ph.aEnd });
+        }
+        punchDraft.status = p.status || 'WORK';
+        punchDraft.blocks = blocks;
+        renderEditorStatusPills();
+        renderEditorBlocks();
+        updatePunchKPIs();
+      });
+
+      document.getElementById('btn-save-day').addEventListener('click', savePunchDraft);
+      document.getElementById('btn-clear-day').addEventListener('click', () => {
+        if (!activeUserId) return;
+        if (!confirm(`Eintrag für ${formatDateDE(selectedPunchDate)} wirklich löschen?`)) return;
+        const store = ensureEmpStore(activeUserId);
+        delete store.entries[selectedPunchDate];
+        saveEmployeeAndSync(activeUserId, true);
+        renderPunchView();
+        showToast('Eintrag gelöscht');
+      });
+
+      // Plan Events
+      document.getElementById('plan-emp-select').addEventListener('change', (e) => {
+        planSelectedEmpId = e.target.value; renderPlanView();
+      });
+      document.getElementById('btn-plan-week-prev').addEventListener('click', () => {
+        planMondayDate.setDate(planMondayDate.getDate() - 7); renderPlanView();
+      });
+      document.getElementById('btn-plan-week-next').addEventListener('click', () => {
+        planMondayDate.setDate(planMondayDate.getDate() + 7); renderPlanView();
+      });
+      document.getElementById('btn-plan-week-today').addEventListener('click', () => {
+        planMondayDate = getMondayOf(new Date()); renderPlanView();
+      });
+      document.getElementById('btn-plan-copy-prev').addEventListener('click', copyPreviousWeekPlan);
+
+      // Übersicht Events
+      document.getElementById('tab-btn-team-plan').addEventListener('click', () => switchOverviewTab('team-plan'));
+      document.getElementById('tab-btn-timesheets').addEventListener('click', () => switchOverviewTab('timesheets'));
+
+      document.getElementById('btn-ov-week-prev').addEventListener('click', () => {
+        ovMondayDate.setDate(ovMondayDate.getDate() - 7); renderTeamWeekPlan();
+      });
+      document.getElementById('btn-ov-week-next').addEventListener('click', () => {
+        ovMondayDate.setDate(ovMondayDate.getDate() + 7); renderTeamWeekPlan();
+      });
+      document.getElementById('btn-ov-week-today').addEventListener('click', () => {
+        ovMondayDate = getMondayOf(new Date()); renderTeamWeekPlan();
+      });
+      document.getElementById('btn-print-week-plan').addEventListener('click', printWeeklyTeamPlan);
+
+      document.getElementById('ts-emp-filter').addEventListener('change', (e) => {
+        tsSelectedEmpFilter = e.target.value; renderTimesheetsView();
+      });
+      document.getElementById('btn-ts-month-prev').addEventListener('click', () => {
+        tsMonth--; if (tsMonth < 0) { tsMonth = 11; tsYear--; } renderTimesheetsView();
+      });
+      document.getElementById('btn-ts-month-next').addEventListener('click', () => {
+        tsMonth++; if (tsMonth > 11) { tsMonth = 0; tsYear++; } renderTimesheetsView();
+      });
+      document.getElementById('btn-print-ts-single').addEventListener('click', printSingleTimesheet);
+      document.getElementById('btn-print-ts-all').addEventListener('click', printAllTimesheets);
+      document.getElementById('btn-export-month-csv').addEventListener('click', exportMonthCSV);
+
+      // Modal: Zeiteintrag bearbeiten
+      document.getElementById('btn-close-entry-modal').addEventListener('click', () => document.getElementById('modal-edit-entry').classList.add('hidden'));
+      document.getElementById('btn-modal-add-block').addEventListener('click', () => {
+        modalEntryCtx.draft.blocks.push({ in: '', out: '' }); renderModalEntryBlocks();
+      });
+      document.getElementById('btn-modal-save-entry').addEventListener('click', () => {
+        const store = ensureEmpStore(modalEntryCtx.empId);
+        const st = document.getElementById('modal-entry-status').value;
+        const note = document.getElementById('modal-entry-note').value.trim();
+        const blocks = modalEntryCtx.draft.blocks.filter(b => b.in || b.out);
+        if (st === 'WORK' && blocks.length === 0 && !note) delete store.entries[modalEntryCtx.iso];
+        else store.entries[modalEntryCtx.iso] = { status: st, blocks, note };
+        saveEmployeeAndSync(modalEntryCtx.empId, true);
+        document.getElementById('modal-edit-entry').classList.add('hidden');
+        refreshActiveView();
+        showToast('Zeiteintrag aktualisiert');
+      });
+      document.getElementById('btn-modal-delete-entry').addEventListener('click', () => {
+        const store = ensureEmpStore(modalEntryCtx.empId);
+        delete store.entries[modalEntryCtx.iso];
+        saveEmployeeAndSync(modalEntryCtx.empId, true);
+        document.getElementById('modal-edit-entry').classList.add('hidden');
+        refreshActiveView();
+        showToast('Eintrag gelöscht');
+      });
+
+      // Modal: Plan-Zelle bearbeiten
+      document.getElementById('btn-close-plan-modal').addEventListener('click', () => document.getElementById('modal-edit-plan').classList.add('hidden'));
+      document.getElementById('mp-toggle-morning').addEventListener('click', () => {
+        modalPlanCtx.morning = !modalPlanCtx.morning; updatePlanModalToggleStyles();
+      });
+      document.getElementById('mp-toggle-afternoon').addEventListener('click', () => {
+        modalPlanCtx.afternoon = !modalPlanCtx.afternoon; updatePlanModalToggleStyles();
+      });
+      document.getElementById('btn-modal-save-plan').addEventListener('click', () => {
+        const store = ensureEmpStore(modalPlanCtx.empId);
+        const obj = {
+          morning: modalPlanCtx.morning,
+          afternoon: modalPlanCtx.afternoon,
+          status: document.getElementById('mp-status').value,
+          customStart: document.getElementById('mp-custom-start').value,
+          customEnd: document.getElementById('mp-custom-end').value,
+          note: document.getElementById('mp-note').value.trim()
+        };
+        if (obj.status === 'WORK' && !obj.morning && !obj.afternoon && !obj.customStart && !obj.note) {
+          delete store.plan[modalPlanCtx.iso];
+        } else {
+          store.plan[modalPlanCtx.iso] = obj;
+        }
+        saveEmployeeAndSync(modalPlanCtx.empId, true);
+        document.getElementById('modal-edit-plan').classList.add('hidden');
+        refreshActiveView();
+        showToast('Plan gespeichert');
+      });
+
+      // Einstellungen Events
+      document.getElementById('setting-active-user').addEventListener('change', (e) => {
+        if (e.target.value) { setActiveUser(e.target.value); showToast('Aktive Benutzerin gewechselt'); }
+      });
+      document.getElementById('setting-practice-name').addEventListener('change', (e) => {
+        settingsDB.practiceName = e.target.value.trim() || 'PraxisZeit';
+        saveSettingsAndSync(true);
+        showToast('Praxisname gespeichert');
+      });
+      document.getElementById('theme-light').addEventListener('click', () => applyTheme('light'));
+      document.getElementById('theme-dark').addEventListener('click', () => applyTheme('dark'));
+      document.getElementById('theme-system').addEventListener('click', () => applyTheme('system'));
+
+      // Mitarbeiterin hinzufügen & bearbeiten
+      document.getElementById('btn-add-emp').addEventListener('click', () => {
+        const name = document.getElementById('new-emp-name').value.trim();
+        if (!name) { showToast('Bitte Namen eingeben', 'error'); return; }
+        const short = (document.getElementById('new-emp-short').value.trim() || name.split(' ').map(w => w[0]).join('').slice(0, 2)).toUpperCase();
+        const weeklyHours = parseFloat(document.getElementById('new-emp-hours').value) || 0;
+        const color = document.getElementById('new-emp-color').value || '#0d9488';
+        const id = 'emp_' + Date.now();
+
+        settingsDB.employees.push({ id, name, short, color, weeklyHours });
+        saveSettingsAndSync(true);
+        if (!activeUserId) setActiveUser(id);
+
+        document.getElementById('new-emp-name').value = '';
+        document.getElementById('new-emp-short').value = '';
+        document.getElementById('new-emp-hours').value = '';
+        renderSettingsView();
+        showToast(`${name} hinzugefügt`);
+      });
+
+      document.getElementById('btn-close-edit-emp').addEventListener('click', () => document.getElementById('modal-edit-emp').classList.add('hidden'));
+      document.getElementById('btn-save-edit-emp').addEventListener('click', () => {
+        const id = document.getElementById('edit-emp-id').value;
+        const emp = getEmployeeById(id);
+        if (!emp) return;
+        emp.name = document.getElementById('edit-emp-name').value.trim() || emp.name;
+        emp.short = document.getElementById('edit-emp-short').value.trim().toUpperCase() || emp.short;
+        emp.weeklyHours = parseFloat(document.getElementById('edit-emp-hours').value) || 0;
+        emp.color = document.getElementById('edit-emp-color').value || '#0d9488';
+        saveSettingsAndSync(true);
+        document.getElementById('modal-edit-emp').classList.add('hidden');
+        renderSettingsView();
+        showToast('Änderungen gespeichert');
+      });
+
+      // Praxis-Öffnungszeiten speichern
+      document.getElementById('btn-save-hours').addEventListener('click', () => {
+        document.querySelectorAll('#settings-hours-container .hr-input').forEach(el => {
+          const wd = parseInt(el.dataset.wd, 10);
+          const key = el.dataset.key;
+          if (!settingsDB.hours[wd]) settingsDB.hours[wd] = {};
+          settingsDB.hours[wd][key] = el.type === 'checkbox' ? el.checked : el.value;
+        });
+        saveSettingsAndSync(true);
+        renderSettingsView();
+        showToast('Öffnungszeiten gespeichert');
+      });
+
+      // Rundung Live-Vorschau & Speichern
+      ['round-interval', 'round-threshold', 'round-in-mode', 'round-out-mode'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderRoundingPreview);
+        document.getElementById(id).addEventListener('change', renderRoundingPreview);
+      });
+      document.getElementById('btn-save-rounding').addEventListener('click', () => {
+        settingsDB.rounding = {
+          interval: parseInt(document.getElementById('round-interval').value, 10) || 15,
+          threshold: parseInt(document.getElementById('round-threshold').value, 10) || 0,
+          inMode: document.getElementById('round-in-mode').value,
+          outMode: document.getElementById('round-out-mode').value
+        };
+        saveSettingsAndSync(true);
+        showToast('Rundungsregeln gespeichert');
+      });
+
+      // Drive Sync & Backup Events
+      document.getElementById('drive-auto-sync').addEventListener('change', (e) => {
+        settingsDB.driveAuto = e.target.checked;
+        saveJSON(STORAGE_KEYS.SETTINGS, settingsDB);
+      });
+      document.getElementById('drive-url-input').addEventListener('change', (e) => {
+        settingsDB.driveUrl = e.target.value.trim();
+        saveJSON(STORAGE_KEYS.SETTINGS, settingsDB);
+      });
+      document.getElementById('drive-folder-input').addEventListener('change', (e) => {
+        settingsDB.driveFolder = e.target.value.trim() || 'AppDaten/PraxisZeit';
+        saveJSON(STORAGE_KEYS.SETTINGS, settingsDB);
+      });
+      document.getElementById('btn-drive-push-all').addEventListener('click', () => syncPushAllToDrive(true));
+      document.getElementById('btn-drive-pull-all').addEventListener('click', () => syncPullAllFromDrive(false, true));
+      document.getElementById('btn-copy-apps-script').addEventListener('click', function () {
+        const code = generateAppsScriptCode(document.getElementById('drive-folder-input').value.trim());
+        navigator.clipboard.writeText(code).then(() => {
+          showToast('Apps Script in die Zwischenablage kopiert');
+        }).catch(() => showToast('Kopieren fehlgeschlagen', 'error'));
+      });
+
+      document.getElementById('btn-backup-download').addEventListener('click', downloadFullBackupJSON);
+      document.getElementById('input-backup-restore').addEventListener('change', (e) => {
+        if (e.target.files[0]) {
+          restoreFullBackupJSON(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      // Startansicht & Initialer Silent-Sync
+      switchView('punch');
+      checkActiveUserRequired();
+
+      if (navigator.onLine && settingsDB.driveAuto && settingsDB.driveUrl) {
+        setTimeout(() => syncPullAllFromDrive(true, false), 1000);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          updateLiveClock();
+          if (navigator.onLine && settingsDB.driveAuto && settingsDB.driveUrl) {
+            syncPullAllFromDrive(true, false);
+          }
+        }
+      });
+    });
+  </script>
+
+  <!-- SERVICE WORKER REGISTRIERUNG MIT UPDATE-BANNER -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      let newWorker;
+      const updateBanner = document.getElementById('update-banner');
+      const btnUpdate = document.getElementById('btn-apply-update');
+
+      if (btnUpdate) {
+        btnUpdate.addEventListener('click', () => {
+          if (newWorker) newWorker.postMessage({ type: 'SKIP_WAITING' });
+        });
+      }
+
+      navigator.serviceWorker.register('./sw.js').then(reg => {
+        reg.addEventListener('updatefound', () => {
+          newWorker = reg.installing;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              updateBanner.classList.remove('hidden');
+              updateBanner.classList.add('flex');
+            }
+          });
+        });
+      });
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
