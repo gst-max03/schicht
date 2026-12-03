@@ -122,14 +122,17 @@
       outline-color: #60a5fa !important;
     }
 
-    /* NEU: Pulsierende Stecknadel für nahe Termine in Schwarz */
+    /* NEU: Schwarze Stecknadel mit weißer Kontur (auf allen Farben & im Dark Mode sichtbar) */
+    .pin-contrast {
+      filter: grayscale(100%) brightness(0) drop-shadow(1px 0 0 #ffffff) drop-shadow(-1px 0 0 #ffffff) drop-shadow(0 1px 0 #ffffff) drop-shadow(0 -1px 0 #ffffff);
+    }
     .pin-blink {
       animation: pulsate 1.5s infinite ease-in-out;
     }
     @keyframes pulsate {
-      0% { transform: scale(1); opacity: 0.8; }
-      50% { transform: scale(1.4); opacity: 1; filter: drop-shadow(0 0 3px rgba(0,0,0,0.8)); }
-      100% { transform: scale(1); opacity: 0.8; }
+      0% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.4); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.85; }
     }
 
     /* NEU: Optisches Upgrade für HEUTE (Rahmen in Schwarz statt Blau) */
@@ -286,7 +289,7 @@
     </section>
     
     <div class="text-center mt-1 text-[10px] text-slate-400 dark:text-slate-600 font-bold tracking-widest">
-      v066
+      v067
     </div>
   </main>
 
@@ -297,22 +300,22 @@
     <div id="roster-fixed-header" class="fixed top-0 left-0 right-0 z-40 bg-slate-100/95 dark:bg-slate-950/95 backdrop-blur-md pt-2 px-2 border-b border-slate-300 dark:border-slate-800 shadow-md">
       <div class="max-w-lg mx-auto bg-white dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 flex flex-col gap-2 relative">
         <div class="flex justify-between items-center gap-1">
-          <button type="button" id="btn-roster-back" onclick="window.switchView('main')" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 active:scale-95">
-            ⬅ Zurück
-          </button>
           <div class="flex items-center gap-1">
-            <button type="button" id="btn-roster-year-prev" class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-bold">◀</button>
-            <span id="roster-year-title" class="text-sm font-black px-2">2026</span>
-            <button type="button" id="btn-roster-year-next" class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-bold">▶</button>
+            <button type="button" id="btn-roster-year-prev" class="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-bold">◀</button>
+            <span id="roster-year-title" class="text-sm font-black px-1">2026</span>
+            <button type="button" id="btn-roster-year-next" class="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-bold">▶</button>
           </div>
           <div class="flex items-center gap-1">
-            <button type="button" id="btn-roster-scroll-today" class="px-2.5 py-1.5 bg-blue-600 text-white rounded-xl text-[11px] font-bold active:scale-95">
+            <button type="button" id="btn-roster-scroll-today" class="px-2 py-1.5 bg-blue-600 text-white rounded-xl text-[11px] font-bold active:scale-95 whitespace-nowrap">
               📍 Heute
             </button>
             <!-- NEU: Termin-Liste Button (Global) -->
-            <button type="button" id="btn-open-events-list" class="px-2.5 py-1.5 bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400 rounded-xl text-sm active:scale-95 transition shadow-sm" title="Alle Termine">📅</button>
-            <button type="button" id="btn-open-roster-stats" class="px-2.5 py-1.5 bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 rounded-xl text-sm active:scale-95 transition shadow-sm" title="Plan-Jahresstatistik">📊</button>
-            <button type="button" class="btn-open-settings-modal px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm active:scale-95 transition" title="Einstellungen">⚙️</button>
+            <button type="button" id="btn-open-events-list" class="px-2 py-1.5 bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400 rounded-xl text-sm active:scale-95 transition shadow-sm" title="Alle Termine">📅</button>
+            <button type="button" id="btn-open-roster-stats" class="px-2 py-1.5 bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 rounded-xl text-sm active:scale-95 transition shadow-sm" title="Plan-Jahresstatistik">📊</button>
+            <button type="button" id="btn-roster-settings" class="btn-open-settings-modal px-2 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm active:scale-95 transition" title="Einstellungen">⚙️</button>
+            <button type="button" id="btn-roster-back" onclick="window.switchView('main')" class="px-2 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-[10px] font-bold text-slate-700 dark:text-slate-200 active:scale-95 whitespace-nowrap">
+              ⬅ Zurück
+            </button>
           </div>
         </div>
 
@@ -1538,6 +1541,7 @@
     
     // NEU: Aktuelles Termin-ISO für das Edit-Modal
     let activeEventIso = null;
+    let editingEventIdx = null;
 
     function updateToolUI() {
       document.querySelectorAll('.tool-single-btn').forEach(btn => { btn.classList.toggle('tool-active', btn.dataset.single === activeSingleBrush); });
@@ -1690,7 +1694,7 @@
             const diffDays = (cellD - realToday) / (1000 * 60 * 60 * 24);
             const isNear = diffDays >= 0 && diffDays <= 2; // Pulsieren für heute, morgen, übermorgen
             const pinStr = evs.length > 1 ? '📌📌' : '📌';
-            const pinClass = isNear ? 'pin-blink grayscale brightness-0 dark:invert drop-shadow-md' : 'grayscale brightness-0 dark:invert drop-shadow-sm';
+            const pinClass = isNear ? 'pin-blink pin-contrast' : 'pin-contrast';
             pinHtml = `<div class="absolute bottom-0.5 right-0.5 text-[9px] leading-none ${pinClass}">${pinStr}</div>`;
           }
 
@@ -1764,7 +1768,7 @@
         const diffDays = (cellD - realToday) / (1000 * 60 * 60 * 24);
         const isNear = diffDays >= 0 && diffDays <= 2; 
         const pinStr = evs.length > 1 ? '📌📌' : '📌';
-        const pinClass = isNear ? 'pin-blink grayscale brightness-0 dark:invert drop-shadow-md' : 'grayscale brightness-0 dark:invert drop-shadow-sm';
+        const pinClass = isNear ? 'pin-blink pin-contrast' : 'pin-contrast';
         pinHtml = `<div class="absolute bottom-0.5 right-0.5 text-[9px] leading-none ${pinClass}">${pinStr}</div>`;
       }
       
@@ -1785,7 +1789,9 @@
     // NEU: Day Events Modal Öffnen & Rendern
     function openDayEventsModal(iso) {
       activeEventIso = iso;
+      editingEventIdx = null;
       document.getElementById('day-events-title').textContent = `📌 Termine am ${formatDE(iso)}`;
+      document.getElementById('btn-add-day-event').textContent = '➕ Termin hinzufügen';
       renderDayEventsList();
       
       // Felder zurücksetzen
@@ -1814,12 +1820,32 @@
             <div class="font-bold text-blue-600 dark:text-blue-400">${e.start} - ${e.end} Uhr</div>
             <div class="truncate text-slate-700 dark:text-slate-200 font-medium">${escapeHTML(e.text)}</div>
           </div>
-          <button type="button" class="w-8 h-8 shrink-0 flex items-center justify-center bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-400 rounded-lg font-bold active:scale-95 transition" data-idx="${idx}">🗑️</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" class="btn-edit-event w-8 h-8 flex items-center justify-center bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400 rounded-lg font-bold active:scale-95 transition" data-idx="${idx}" title="Termin ändern">✏️</button>
+            <button type="button" class="btn-delete-event w-8 h-8 flex items-center justify-center bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-400 rounded-lg font-bold active:scale-95 transition" data-idx="${idx}" title="Termin löschen">🗑️</button>
+          </div>
         `;
-        row.querySelector('button').addEventListener('click', (btnEvent) => {
+        row.querySelector('.btn-edit-event').addEventListener('click', (btnEvent) => {
+          const index = parseInt(btnEvent.currentTarget.dataset.idx, 10);
+          const ev = eventsDB[activeEventIso][index];
+          if (!ev) return;
+          editingEventIdx = index;
+          document.getElementById('ev-in').value = ev.start || '';
+          document.getElementById('ev-out').value = ev.end || '';
+          document.getElementById('ev-text').value = ev.text || '';
+          document.getElementById('btn-add-day-event').textContent = '💾 Änderung speichern';
+        });
+        row.querySelector('.btn-delete-event').addEventListener('click', (btnEvent) => {
           const index = parseInt(btnEvent.currentTarget.dataset.idx, 10);
           eventsDB[activeEventIso].splice(index, 1);
           if (eventsDB[activeEventIso].length === 0) delete eventsDB[activeEventIso];
+          if (editingEventIdx !== null) {
+            editingEventIdx = null;
+            document.getElementById('ev-in').value = '';
+            document.getElementById('ev-out').value = '';
+            document.getElementById('ev-text').value = '';
+            document.getElementById('btn-add-day-event').textContent = '➕ Termin hinzufügen';
+          }
           saveJSON(STORAGE_KEYS.EVENTS, eventsDB);
           triggerBackgroundDriveSync();
           renderDayEventsList();
@@ -1828,7 +1854,7 @@
       });
     }
 
-    // NEU: Neuen Termin zu Tag hinzufügen
+    // NEU: Neuen Termin zu Tag hinzufügen oder bestehenden ändern
     document.getElementById('btn-add-day-event').addEventListener('click', () => {
       const start = document.getElementById('ev-in').value;
       const end = document.getElementById('ev-out').value;
@@ -1840,7 +1866,13 @@
       }
       
       if (!eventsDB[activeEventIso]) eventsDB[activeEventIso] = [];
-      eventsDB[activeEventIso].push({ start, end, text });
+      if (editingEventIdx !== null && eventsDB[activeEventIso][editingEventIdx]) {
+        eventsDB[activeEventIso][editingEventIdx] = { start, end, text };
+        editingEventIdx = null;
+        document.getElementById('btn-add-day-event').textContent = '➕ Termin hinzufügen';
+      } else {
+        eventsDB[activeEventIso].push({ start, end, text });
+      }
       
       // Nach Zeit sortieren
       eventsDB[activeEventIso].sort((a,b) => a.start.localeCompare(b.start));
@@ -2428,6 +2460,11 @@
       elsToHide.forEach(el => {
         if (el) el.style.display = isRosterOnly ? 'none' : '';
       });
+
+      const rosterSettingsBtn = document.getElementById('btn-roster-settings');
+      if (rosterSettingsBtn) {
+        rosterSettingsBtn.style.display = isRosterOnly ? '' : 'none';
+      }
 
       if (isRosterOnly && document.getElementById('view-roster').classList.contains('hidden')) {
         window.switchView('roster');
