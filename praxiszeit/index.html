@@ -50,6 +50,81 @@
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
 
+    /* Erhöhter Kontrast für alle Karten, Felder & Tabellen */
+    html.light body { background-color: #e6ecf2 !important; color: #0f172a; }
+    html.dark body { background-color: #020617 !important; }
+
+    html.light main section .bg-white,
+    html.light aside,
+    html.light header {
+      border-color: #94a3b8 !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    html.dark main section .dark\:bg-slate-900,
+    html.dark aside,
+    html.dark header {
+      border-color: #334155 !important;
+    }
+
+    html.light .bg-slate-50,
+    html.light .bg-slate-50\/60,
+    html.light .bg-slate-50\/70,
+    html.light .bg-slate-50\/50,
+    html.light .bg-slate-100 {
+      border-color: #cbd5e1 !important;
+    }
+    html.dark .dark\:bg-slate-800,
+    html.dark .dark\:bg-slate-800\/60,
+    html.dark .dark\:bg-slate-800\/50,
+    html.dark .dark\:bg-slate-800\/70 {
+      border-color: #475569 !important;
+    }
+
+    html.light input[type="text"],
+    html.light input[type="number"],
+    html.light input[type="date"],
+    html.light input[type="time"],
+    html.light input[type="url"],
+    html.light select {
+      background-color: #ffffff !important;
+      border: 1.5px solid #94a3b8 !important;
+      color: #0f172a !important;
+    }
+    html.dark input[type="text"],
+    html.dark input[type="number"],
+    html.dark input[type="date"],
+    html.dark input[type="time"],
+    html.dark input[type="url"],
+    html.dark select {
+      background-color: #0f172a !important;
+      border: 1.5px solid #475569 !important;
+      color: #f8fafc !important;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #0d9488 !important;
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.22);
+    }
+
+    html.light table thead {
+      background-color: #e2e8f0 !important;
+      color: #334155 !important;
+      border-bottom-color: #94a3b8 !important;
+    }
+    html.dark table thead {
+      background-color: #1e293b !important;
+      color: #cbd5e1 !important;
+      border-bottom-color: #475569 !important;
+    }
+    html.light tbody > tr,
+    html.light .divide-y > :not([hidden]) ~ :not([hidden]) {
+      border-color: #cbd5e1 !important;
+    }
+    html.dark tbody > tr,
+    html.dark .divide-y > :not([hidden]) ~ :not([hidden]) {
+      border-color: #334155 !important;
+    }
+
     #print-area { display: none; }
     @media print {
       html, body {
@@ -145,7 +220,7 @@
           </span>
           <button type="button" id="btn-desktop-quick-sync" class="text-brand-600 dark:text-brand-400 font-bold hover:underline">Sync ↻</button>
         </div>
-        <div class="text-[10px] text-slate-400 font-semibold">PraxisZeit v1.3</div>
+        <div class="text-[10px] text-slate-400 font-semibold">PraxisZeit v1.4</div>
       </div>
     </aside>
 
@@ -177,7 +252,7 @@
         <section id="view-punch" class="flex flex-col gap-5">
           <div class="bg-gradient-to-r from-brand-700 via-brand-600 to-teal-500 text-white rounded-3xl p-5 lg:p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-brand-100">Aktive Mitarbeiterin</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-brand-100">Aktive/-r Mitarbeiter/-in</div>
               <h1 class="text-2xl lg:text-3xl font-black tracking-tight mt-0.5">Hallo, <span id="punch-greeting-name">...</span></h1>
               <div class="mt-2 flex flex-wrap items-center gap-1.5">
                 <div id="punch-today-plan-banner" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold">
@@ -379,9 +454,13 @@
             </div>
           </details>
 
-          <!-- MONATSLISTE (EIN ÜBERSICHTLICHER CONTAINER, GEGLIEDERT NACH KW) -->
+          <!-- MONATSLISTE (HANDY-LISTE + DESKTOP-TABELLE) -->
           <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="overflow-x-auto">
+            <!-- Übersichtliche Handy-Ansicht ohne Seitwärts-Scrollen -->
+            <div id="plan-month-mobile" class="md:hidden divide-y divide-slate-300 dark:divide-slate-700"></div>
+
+            <!-- Desktop-Tabelle -->
+            <div class="hidden md:block overflow-x-auto">
               <table class="w-full text-left border-collapse min-w-[660px]">
                 <thead class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <tr>
@@ -436,7 +515,7 @@
                 </table>
               </div>
             </div>
-            <p class="text-xs text-slate-400 px-1">Tipp: Auf ein Feld klicken, um den Plan der Mitarbeiterin für diesen Tag direkt anzupassen.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 px-1">Tipp: Auf ein Feld klicken, um den Plan von Mitarbeiter/-in für diesen Tag direkt anzupassen.</p>
           </div>
 
           <!-- SUB-TAB B: GESTOCHENE ZEITEN -->
@@ -530,7 +609,7 @@
         <section id="view-settings" class="hidden flex flex-col gap-5">
           <div>
             <h1 class="text-xl lg:text-2xl font-black text-slate-900 dark:text-white">Einstellungen</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Gerät, Mitarbeiterinnen, Praxis-Arbeitszeiten, 15-Min-Rundung & Google Drive Sync</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Gerät, Mitarbeiter/-in, Urlaubsplan, Praxis-Arbeitszeiten, 15-Min-Rundung & Google Drive Sync</p>
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm divide-y divide-slate-200/80 dark:divide-slate-800">
@@ -559,14 +638,14 @@
               <p class="text-[11px] text-slate-400">Hinweis: Die ausgewählte Person wird nur lokal auf diesem Gerät gespeichert. Nach dem Löschen des Browser-Caches muss der Name neu gewählt werden.</p>
             </div>
 
-            <!-- BEREICH 2: MITARBEITERINNEN -->
+            <!-- BEREICH 2: MITARBEITER/-IN -->
             <div class="p-5 flex flex-col gap-3">
               <div class="flex items-center justify-between">
-                <h2 class="text-base font-extrabold flex items-center gap-2"><span>👩‍⚕️</span> 2. Mitarbeiterinnen</h2>
-                <span id="emp-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">0</span>
+                <h2 class="text-base font-extrabold flex items-center gap-2"><span>👩‍⚕️</span> 2. Mitarbeiter/-in</h2>
+                <span id="emp-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
               </div>
 
-              <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div class="overflow-x-auto rounded-2xl border border-slate-300 dark:border-slate-700">
                 <table class="w-full text-left border-collapse text-sm min-w-[540px]">
                   <thead class="bg-slate-50 dark:bg-slate-800/80 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200 dark:border-slate-800">
                     <tr>
@@ -582,7 +661,7 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
-                <input type="text" id="new-emp-name" placeholder="Neue Mitarbeiterin (Vor- & Nachname)" class="sm:col-span-4 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                <input type="text" id="new-emp-name" placeholder="Neue/-r Mitarbeiter/-in (Vor- & Nachname)" class="sm:col-span-4 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
                 <input type="text" id="new-emp-short" maxlength="3" placeholder="Kürzel" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold uppercase">
                 <input type="number" id="new-emp-hours" step="0.5" min="0" max="60" placeholder="Std/Wo" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
                 <input type="number" id="new-emp-vac" step="0.5" min="0" max="60" value="30" placeholder="Urlaub Tg." title="Urlaubstage pro Jahr" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
@@ -593,6 +672,47 @@
                   </button>
                 </div>
               </div>
+            </div>
+
+            <!-- BEREICH: URLAUBSPLAN (SIMPEL & UNTEREINANDER) -->
+            <div class="p-5 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-extrabold flex items-center gap-2"><span>🌴</span> Urlaubsplan</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Urlaubszeiträume direkt eintragen – erscheint automatisch im Plan und Resturlaub.</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btn-vacplan-year-prev" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs border border-slate-300 dark:border-slate-700">◀</button>
+                  <span id="vacplan-year-title" class="min-w-[54px] text-center text-sm font-black">2026</span>
+                  <button type="button" id="btn-vacplan-year-next" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs border border-slate-300 dark:border-slate-700">▶</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-end bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <div class="md:col-span-3">
+                  <label for="vacplan-emp" class="text-[11px] font-bold text-slate-500 block mb-1">Mitarbeiter/-in</label>
+                  <select id="vacplan-emp" class="w-full px-3 py-2 rounded-xl text-sm font-bold"></select>
+                </div>
+                <div class="md:col-span-2">
+                  <label for="vacplan-from" class="text-[11px] font-bold text-slate-500 block mb-1">Von</label>
+                  <input type="date" id="vacplan-from" class="w-full px-2.5 py-2 rounded-xl text-xs font-bold">
+                </div>
+                <div class="md:col-span-2">
+                  <label for="vacplan-to" class="text-[11px] font-bold text-slate-500 block mb-1">Bis</label>
+                  <input type="date" id="vacplan-to" class="w-full px-2.5 py-2 rounded-xl text-xs font-bold">
+                </div>
+                <div class="md:col-span-3">
+                  <label for="vacplan-note" class="text-[11px] font-bold text-slate-500 block mb-1">Notiz (optional)</label>
+                  <input type="text" id="vacplan-note" placeholder="z. B. Sommerurlaub" class="w-full px-3 py-2 rounded-xl text-sm">
+                </div>
+                <div class="md:col-span-2">
+                  <button type="button" id="btn-vacplan-add" class="w-full py-2.5 px-3 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-xl text-xs shadow-sm active:scale-95 transition">
+                    + Eintragen
+                  </button>
+                </div>
+              </div>
+
+              <div id="settings-vacplan-list" class="flex flex-col gap-2"></div>
             </div>
 
             <!-- BEREICH 3: PRAXIS-ARBEITSZEITEN (ÜBERSICHTLICHE LISTE + GÜLTIG AB DATUM) -->
@@ -774,7 +894,7 @@
       <div id="user-select-list" class="grid grid-cols-1 gap-2"></div>
 
       <div id="user-select-empty-setup" class="hidden flex flex-col gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-        <p class="text-xs text-slate-600 dark:text-slate-300">Noch keine Daten auf diesem Gerät gefunden. Du kannst entweder bestehende Praxisdaten aus Google Drive laden oder direkt die erste Mitarbeiterin anlegen:</p>
+        <p class="text-xs text-slate-600 dark:text-slate-300">Noch keine Daten auf diesem Gerät gefunden. Du kannst entweder bestehende Praxisdaten aus Google Drive laden oder direkt die/den erste/-n Mitarbeiter/-in anlegen:</p>
         <div class="flex flex-col gap-2">
           <input type="url" id="quick-drive-url" placeholder="Google Apps Script URL (falls schon vorhanden)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs">
           <button type="button" id="btn-quick-drive-connect" class="py-2.5 bg-slate-800 dark:bg-slate-700 text-white font-bold rounded-xl text-xs">☁️ Praxisdaten aus Google Drive laden</button>
@@ -863,7 +983,6 @@
           <option value="URLAUB">🌴 Urlaub</option>
           <option value="KRANK">🤒 Krank</option>
           <option value="FORTBILDUNG">🎓 Fortbildung</option>
-          <option value="FREI">☕ Frei</option>
         </select>
       </div>
 
@@ -890,7 +1009,7 @@
   <div id="modal-edit-emp" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col gap-3">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-        <h3 class="text-base font-black">Mitarbeiterin bearbeiten</h3>
+        <h3 class="text-base font-black">Mitarbeiter/-in bearbeiten</h3>
         <button type="button" id="btn-close-edit-emp" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-slate-500">✕</button>
       </div>
       <input type="hidden" id="edit-emp-id">
@@ -1028,7 +1147,18 @@
     let ovMondayDate = getMondayOf(new Date());
     let tsYear = new Date().getFullYear();
     let tsMonth = new Date().getMonth();
-    let tsSelectedEmpFilter = 'ALL';
+    let tsSelectedEmpFilter = '';
+    let vacPlanYear = new Date().getFullYear();
+
+    function isAdminUser(emp) {
+      return !!(emp && String(emp.name || '').trim().toLowerCase() === 'admin');
+    }
+
+    function getDefaultTimesheetFilter() {
+      const user = getEmployeeById(activeUserId);
+      if (!user || isAdminUser(user)) return 'ALL';
+      return user.id;
+    }
 
     /********************************************************************
      * HILFSFUNKTIONEN (DATUM, ZEIT, RUNDUNG, VERSIONIERUNG)
@@ -1388,7 +1518,7 @@
       if (st === 'URLAUB') return { text: 'Urlaub', short: 'Urlaub', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200' };
       if (st === 'KRANK') return { text: 'Krank', short: 'Krank', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200' };
       if (st === 'FORTBILDUNG') return { text: 'Fortbildung', short: 'Fortb.', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200' };
-      if (st === 'FREI') return { text: 'Frei', short: 'Frei', cls: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400' };
+      if (st === 'FREI') return { text: '—', short: '—', cls: 'text-slate-400' };
       if (hol) return { text: `Feiertag (${hol})`, short: '🎉 Feiertag', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200' };
       if (planObj.customStart && planObj.customEnd) {
         return { text: `${planObj.customStart}–${planObj.customEnd}`, short: `${planObj.customStart}–${planObj.customEnd}`, cls: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100' };
@@ -1745,6 +1875,7 @@ function doGet(e) {
       if (empId) localStorage.setItem(STORAGE_KEYS.ACTIVE_USER, empId);
       else localStorage.removeItem(STORAGE_KEYS.ACTIVE_USER);
       planSelectedEmpId = empId;
+      tsSelectedEmpFilter = getDefaultTimesheetFilter();
       updateBrandAndUserUI();
       document.getElementById('modal-user-select').classList.add('hidden');
       refreshActiveView();
@@ -1773,7 +1904,7 @@ function doGet(e) {
               <span class="w-10 h-10 rounded-full text-white font-extrabold text-sm flex items-center justify-center shadow-sm" style="background:${escapeHTML(emp.color || '#0d9488')}">${escapeHTML(emp.short || emp.name.slice(0,2).toUpperCase())}</span>
               <div>
                 <div class="font-extrabold text-sm text-slate-900 dark:text-white">${escapeHTML(emp.name)}</div>
-                <div class="text-xs text-slate-500">${emp.weeklyHours ? emp.weeklyHours + ' Std./Woche' : 'Mitarbeiterin'}</div>
+                <div class="text-xs text-slate-500">${emp.weeklyHours ? emp.weeklyHours + ' Std./Woche' : 'Mitarbeiter/-in'}</div>
               </div>
             </div>
             <span class="text-xs font-extrabold ${isSelected ? 'text-brand-600' : 'text-slate-400'}">${isSelected ? 'Aktiv ✓' : 'Wählen →'}</span>
@@ -2196,41 +2327,58 @@ function doGet(e) {
       showToast(validFromDate === BASE_VALID_FROM ? 'Standard-Wochenplan als Basis gespeichert' : `Standard-Wochenplan ab ${formatDateSimpleDE(validFromDate)} übernommen`);
     }
 
-    function copyWeekPlanToNext(empId, mondayIso) {
+    function copyWeekPlanForward(empId, mondayIso, viewYear) {
       const store = ensureEmpStore(empId);
       const mon = parseISODate(mondayIso);
       const srcKW = getISOWeek(mon);
       const nextMon = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 7);
-      const dstKW = getISOWeek(nextMon);
+      const endOfViewYear = new Date(viewYear, 11, 31);
+      const isNextYear = nextMon > endOfViewYear;
+      const targetYear = isNextYear ? (viewYear + 1) : viewYear;
+      const endDate = new Date(targetYear, 11, 31);
 
+      const confirmMsg = isNextYear
+        ? `Plan der KW ${srcKW} auf das gesamte Jahr ${targetYear} übertragen?`
+        : `Plan der KW ${srcKW} auf das restliche Jahr ${viewYear} (bis 31.12.${viewYear}) übertragen?`;
+      if (!confirm(confirmMsg)) return;
+
+      const srcPattern = [];
       for (let i = 0; i < 7; i++) {
         const srcD = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
-        const dstD = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 7 + i);
-        const srcIso = toISODate(srcD);
-        const dstIso = toISODate(dstD);
-        const eff = getEffectivePlan(empId, srcIso);
+        srcPattern.push(getEffectivePlan(empId, toISODate(srcD)));
+      }
 
-        if (eff) {
+      const cur = new Date(nextMon.getFullYear(), nextMon.getMonth(), nextMon.getDate());
+      while (cur <= endDate) {
+        const dstIso = toISODate(cur);
+        const wdIdx = (cur.getDay() + 6) % 7;
+        const eff = srcPattern[wdIdx];
+        const hasShift = eff && (eff.morning || eff.afternoon || eff.customStart || (eff.status && eff.status !== 'WORK' && eff.status !== 'FREI') || eff.note);
+
+        if (hasShift) {
           store.plan[dstIso] = {
             morning: !!eff.morning,
             afternoon: !!eff.afternoon,
-            status: eff.status || 'WORK',
+            status: (eff.status && eff.status !== 'FREI') ? eff.status : 'WORK',
             customStart: eff.customStart || '',
             customEnd: eff.customEnd || '',
             note: eff.note || ''
           };
         } else {
           if (getDefaultDayPlan(empId, dstIso)) {
-            store.plan[dstIso] = { morning: false, afternoon: false, status: 'FREI', customStart: '', customEnd: '', note: '' };
+            store.plan[dstIso] = { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
           } else {
             delete store.plan[dstIso];
           }
         }
+        cur.setDate(cur.getDate() + 1);
       }
 
       saveEmployeeAndSync(empId, true);
       renderPlanView();
-      showToast(`KW ${srcKW} auf KW ${dstKW} kopiert`);
+      showToast(isNextYear
+        ? `KW ${srcKW} auf das Jahr ${targetYear} übertragen`
+        : `KW ${srcKW} auf das restliche Jahr ${viewYear} übertragen`);
     }
 
     function resetWeekPlanToDefault(empId, mondayIso) {
@@ -2262,10 +2410,13 @@ function doGet(e) {
       document.getElementById('plan-month-title').textContent = `${MONTH_NAMES[planMonth]} ${planYear}`;
 
       const tbody = document.getElementById('plan-month-tbody');
+      const mobileCont = document.getElementById('plan-month-mobile');
       tbody.innerHTML = '';
+      if (mobileCont) mobileCont.innerHTML = '';
 
       if (!planSelectedEmpId) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-slate-400">Bitte zuerst Mitarbeiterinnen in den Einstellungen anlegen.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-slate-400">Bitte zuerst Mitarbeiter/-in in den Einstellungen anlegen.</td></tr>';
+        if (mobileCont) mobileCont.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">Bitte zuerst Mitarbeiter/-in in den Einstellungen anlegen.</div>';
         return;
       }
 
@@ -2274,6 +2425,7 @@ function doGet(e) {
       const store = ensureEmpStore(planSelectedEmpId);
       const daysInMonth = new Date(planYear, planMonth + 1, 0).getDate();
       const todayIso = toISODate(new Date());
+      const endOfPlanYear = new Date(planYear, 11, 31);
       let monthTotalHours = 0;
       let lastKW = -1;
 
@@ -2298,24 +2450,31 @@ function doGet(e) {
         const isWe = wd === 0 || wd === 6;
         const hol = isHoliday(iso);
 
-        // KW-Trennzeile mit Kopier-Button
+        // KW-Trennzeile (Desktop + Mobil)
         if (kw !== lastKW) {
           lastKW = kw;
-          const monIso = toISODate(getMondayOf(dateObj));
+          const monDate = getMondayOf(dateObj);
+          const monIso = toISODate(monDate);
+          const nextMon = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate() + 7);
+          const isNextYear = nextMon > endOfPlanYear;
+          const copyLabel = isNextYear
+            ? `Auf nächstes Jahr (${planYear + 1}) übertragen`
+            : `Auf restl. Jahr (${planYear}) übertragen`;
+
           const kwTr = document.createElement('tr');
-          kwTr.className = 'bg-slate-100/90 dark:bg-slate-800/90 border-t-2 border-slate-200 dark:border-slate-700';
+          kwTr.className = 'bg-slate-200/80 dark:bg-slate-800 border-t-2 border-slate-300 dark:border-slate-700';
           kwTr.innerHTML = `
             <td colspan="6" class="py-2 px-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-black uppercase tracking-wider text-brand-700 dark:text-brand-300">KW ${kw}</span>
-                  <span class="text-[11px] font-bold text-slate-500">(${fmtHours(kwHoursMap[kw] || 0)} h in diesem Monat)</span>
+                  <span class="text-[11px] font-bold text-slate-600 dark:text-slate-400">(${fmtHours(kwHoursMap[kw] || 0)} h in diesem Monat)</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" data-copy-mon="${monIso}" class="btn-copy-kw px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 hover:border-brand-500 text-[11px] font-extrabold text-brand-700 dark:text-brand-300 active:scale-95 transition">
-                    📋 Auf nächste KW kopieren →
+                  <button type="button" data-copy-mon="${monIso}" class="btn-copy-kw px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-400 dark:border-slate-600 hover:border-brand-500 text-[11px] font-extrabold text-brand-700 dark:text-brand-300 active:scale-95 transition">
+                    📋 ${copyLabel}
                   </button>
-                  <button type="button" data-reset-mon="${monIso}" class="btn-reset-kw px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition" title="Diese Woche auf Standard-Wochenplan zurücksetzen">
+                  <button type="button" data-reset-mon="${monIso}" class="btn-reset-kw px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition" title="Diese Woche auf Standard-Wochenplan zurücksetzen">
                     ↺ Standard
                   </button>
                 </div>
@@ -2323,6 +2482,26 @@ function doGet(e) {
             </td>
           `;
           tbody.appendChild(kwTr);
+
+          if (mobileCont) {
+            const kwMob = document.createElement('div');
+            kwMob.className = 'bg-slate-200/90 dark:bg-slate-800 px-3 py-2.5 flex flex-col gap-2';
+            kwMob.innerHTML = `
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase tracking-wider text-brand-800 dark:text-brand-300">KW ${kw}</span>
+                <span class="text-xs font-bold text-slate-600 dark:text-slate-300">${fmtHours(kwHoursMap[kw] || 0)} h</span>
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" data-copy-mon="${monIso}" class="btn-copy-kw flex-1 py-1.5 px-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-400 dark:border-slate-600 text-[11px] font-extrabold text-brand-700 dark:text-brand-300 active:scale-95 transition truncate">
+                  📋 ${copyLabel}
+                </button>
+                <button type="button" data-reset-mon="${monIso}" class="btn-reset-kw py-1.5 px-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-[11px] font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition shrink-0">
+                  ↺ Std.
+                </button>
+              </div>
+            `;
+            mobileCont.appendChild(kwMob);
+          }
         }
 
         const ph = getPracticeDayHoursForDate(iso);
@@ -2335,13 +2514,14 @@ function doGet(e) {
 
         const hintParts = [];
         if (hol) hintParts.push(`<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-[10px] font-extrabold">🎉 ${escapeHTML(hol)}</span>`);
-        if (pObj.isDefault) hintParts.push('<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] font-bold">Standard</span>');
-        else if (pObj.isOverride) hintParts.push('<span class="px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-[10px] font-bold">Angepasst</span>');
+        if (pObj.isDefault) hintParts.push('<span class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">Standard</span>');
+        else if (pObj.isOverride) hintParts.push('<span class="px-1.5 py-0.5 rounded bg-brand-100 dark:bg-brand-900/40 text-brand-800 dark:text-brand-200 text-[10px] font-bold">Angepasst</span>');
         if (pObj.customStart && pObj.customEnd) hintParts.push(`<span class="font-mono text-[11px] font-bold text-slate-700 dark:text-slate-200">${pObj.customStart}–${pObj.customEnd}</span>`);
-        if (pObj.note) hintParts.push(`<span class="text-[11px] text-slate-500 truncate">${escapeHTML(pObj.note)}</span>`);
+        if (pObj.note) hintParts.push(`<span class="text-[11px] text-slate-600 dark:text-slate-300 truncate">${escapeHTML(pObj.note)}</span>`);
 
+        // Desktop-Zeile
         const tr = document.createElement('tr');
-        tr.className = `${isToday ? 'bg-brand-50/70 dark:bg-brand-900/25' : (hol ? 'bg-amber-50/60 dark:bg-amber-950/20' : (isWe ? 'bg-slate-50/60 dark:bg-slate-900/40' : ''))} hover:bg-slate-50 dark:hover:bg-slate-800/40 transition`;
+        tr.className = `${isToday ? 'bg-brand-50/80 dark:bg-brand-900/25' : (hol ? 'bg-amber-50/70 dark:bg-amber-950/20' : (isWe ? 'bg-slate-100/70 dark:bg-slate-900/50' : ''))} hover:bg-slate-50 dark:hover:bg-slate-800/40 transition`;
         tr.innerHTML = `
           <td class="py-2 px-4 whitespace-nowrap">
             <span class="font-extrabold ${isToday ? 'text-brand-700 dark:text-brand-300' : (hol ? 'text-amber-700 dark:text-amber-300' : '')}">${WD_SHORT[wd]}, ${String(d).padStart(2, '0')}.${String(planMonth + 1).padStart(2, '0')}.</span>
@@ -2350,30 +2530,30 @@ function doGet(e) {
           </td>
           <td class="py-1.5 px-3">
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" data-iso="${iso}" data-part="morning" ${!ph.mOn ? 'disabled' : ''} class="plan-toggle-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition ${!ph.mOn ? 'opacity-35 cursor-not-allowed bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700' : (mActive ? 'bg-amber-100 dark:bg-amber-900/50 border-amber-400 text-amber-900 dark:text-amber-200 shadow-xs' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 hover:border-amber-300')}">
-                ☀️ Früh ${ph.mOn ? `<span class="text-[10px] font-normal opacity-75 hidden sm:inline">(${ph.mStart}–${ph.mEnd})</span>` : ''}
+              <button type="button" data-iso="${iso}" data-part="morning" ${!ph.mOn ? 'disabled' : ''} class="plan-toggle-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition ${!ph.mOn ? 'opacity-35 cursor-not-allowed bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700' : (mActive ? 'bg-amber-100 dark:bg-amber-900/50 border-amber-500 text-amber-900 dark:text-amber-200 shadow-xs' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-amber-400')}">
+                ☀️ Früh ${ph.mOn ? `<span class="text-[10px] font-normal opacity-75 hidden lg:inline">(${ph.mStart}–${ph.mEnd})</span>` : ''}
               </button>
-              <button type="button" data-iso="${iso}" data-part="afternoon" ${!ph.aOn ? 'disabled' : ''} class="plan-toggle-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition ${!ph.aOn ? 'opacity-35 cursor-not-allowed bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700' : (aActive ? 'bg-indigo-100 dark:bg-indigo-900/50 border-indigo-400 text-indigo-900 dark:text-indigo-200 shadow-xs' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 hover:border-indigo-300')}">
-                🌤️ Nachm. ${ph.aOn ? `<span class="text-[10px] font-normal opacity-75 hidden sm:inline">(${ph.aStart}–${ph.aEnd})</span>` : ''}
+              <button type="button" data-iso="${iso}" data-part="afternoon" ${!ph.aOn ? 'disabled' : ''} class="plan-toggle-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition ${!ph.aOn ? 'opacity-35 cursor-not-allowed bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700' : (aActive ? 'bg-indigo-100 dark:bg-indigo-900/50 border-indigo-500 text-indigo-900 dark:text-indigo-200 shadow-xs' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-indigo-400')}">
+                🌤️ Nachm. ${ph.aOn ? `<span class="text-[10px] font-normal opacity-75 hidden lg:inline">(${ph.aStart}–${ph.aEnd})</span>` : ''}
               </button>
             </div>
           </td>
           <td class="py-1.5 px-3">
             <div class="flex items-center gap-1">
               ${[
-                { code: 'URLAUB', lbl: '🌴 U', title: 'Urlaub', activeCls: 'bg-purple-600 text-white border-purple-600' },
-                { code: 'KRANK', lbl: '🤒 K', title: 'Krank', activeCls: 'bg-rose-600 text-white border-rose-600' },
-                { code: 'FORTBILDUNG', lbl: '🎓 F', title: 'Fortbildung', activeCls: 'bg-blue-600 text-white border-blue-600' }
+                { code: 'URLAUB', lbl: '🌴 U', title: 'Urlaub', activeCls: 'bg-purple-600 text-white border-purple-700' },
+                { code: 'KRANK', lbl: '🤒 K', title: 'Krank', activeCls: 'bg-rose-600 text-white border-rose-700' },
+                { code: 'FORTBILDUNG', lbl: '🎓 F', title: 'Fortbildung', activeCls: 'bg-blue-600 text-white border-blue-700' }
               ].map(s => {
                 const isAct = pObj.status === s.code;
-                return `<button type="button" data-iso="${iso}" data-st="${s.code}" title="${s.title}" class="plan-status-btn px-2 py-1 rounded-lg text-[11px] font-extrabold border transition ${isAct ? s.activeCls : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700 hover:border-slate-400'}">${s.lbl}</button>`;
+                return `<button type="button" data-iso="${iso}" data-st="${s.code}" title="${s.title}" class="plan-status-btn px-2 py-1 rounded-lg text-[11px] font-extrabold border transition ${isAct ? s.activeCls : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-slate-500'}">${s.lbl}</button>`;
               }).join('')}
             </div>
           </td>
           <td class="py-1.5 px-3">
             <div class="flex flex-wrap items-center gap-1">${hintParts.join(' ')}</div>
           </td>
-          <td class="py-2 px-3 text-right font-mono font-extrabold text-xs ${dayHours > 0 ? 'text-slate-900 dark:text-white' : 'text-slate-300 dark:text-slate-600'}">
+          <td class="py-2 px-3 text-right font-mono font-extrabold text-xs ${dayHours > 0 ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-600'}">
             ${dayHours > 0 ? fmtHours(dayHours) + ' h' : '—'}
           </td>
           <td class="py-1.5 px-3 text-right">
@@ -2381,74 +2561,107 @@ function doGet(e) {
           </td>
         `;
         tbody.appendChild(tr);
+
+        // Mobile Karten-Zeile (kompakt & ohne Seitwärts-Scrollen)
+        if (mobileCont) {
+          const mobRow = document.createElement('div');
+          mobRow.className = `px-3 py-2.5 flex flex-col gap-2 ${isToday ? 'bg-brand-50/80 dark:bg-brand-900/25' : (hol ? 'bg-amber-50/70 dark:bg-amber-950/20' : (isWe ? 'bg-slate-100/70 dark:bg-slate-900/50' : 'bg-white dark:bg-slate-900'))}`;
+          mobRow.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span class="text-sm font-black ${isToday ? 'text-brand-700 dark:text-brand-300' : (hol ? 'text-amber-700 dark:text-amber-300' : '')}">${WD_SHORT[wd]}, ${String(d).padStart(2, '0')}.${String(planMonth + 1).padStart(2, '0')}.</span>
+                ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-brand-600 text-white text-[9px] font-black">HEUTE</span>' : ''}
+                ${hintParts.join('')}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="font-mono text-xs font-extrabold ${dayHours > 0 ? 'text-slate-900 dark:text-white' : 'text-slate-400'}">${dayHours > 0 ? fmtHours(dayHours) + ' h' : '—'}</span>
+                <button type="button" data-iso="${iso}" class="plan-custom-btn w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs flex items-center justify-center active:scale-95">✏️</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-iso="${iso}" data-part="morning" ${!ph.mOn ? 'disabled' : ''} class="plan-toggle-btn py-2 px-1 rounded-xl text-[11px] font-extrabold border text-center transition ${!ph.mOn ? 'opacity-30 cursor-not-allowed bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700' : (mActive ? 'bg-amber-100 dark:bg-amber-900/50 border-amber-500 text-amber-900 dark:text-amber-200' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300')}">☀️ Früh</button>
+              <button type="button" data-iso="${iso}" data-part="afternoon" ${!ph.aOn ? 'disabled' : ''} class="plan-toggle-btn py-2 px-1 rounded-xl text-[11px] font-extrabold border text-center transition ${!ph.aOn ? 'opacity-30 cursor-not-allowed bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700' : (aActive ? 'bg-indigo-100 dark:bg-indigo-900/50 border-indigo-500 text-indigo-900 dark:text-indigo-200' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300')}">🌤️ Nach.</button>
+              ${[
+                { code: 'URLAUB', lbl: '🌴 U', activeCls: 'bg-purple-600 text-white border-purple-700' },
+                { code: 'KRANK', lbl: '🤒 K', activeCls: 'bg-rose-600 text-white border-rose-700' },
+                { code: 'FORTBILDUNG', lbl: '🎓 F', activeCls: 'bg-blue-600 text-white border-blue-700' }
+              ].map(s => {
+                const isAct = pObj.status === s.code;
+                return `<button type="button" data-iso="${iso}" data-st="${s.code}" class="plan-status-btn py-2 px-1 rounded-xl text-[11px] font-extrabold border text-center transition ${isAct ? s.activeCls : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600'}">${s.lbl}</button>`;
+              }).join('')}
+            </div>
+          `;
+          mobileCont.appendChild(mobRow);
+        }
       }
 
       document.getElementById('plan-month-total-hours').textContent = `${fmtHours(monthTotalHours)} h`;
 
-      // Event Listener für Monatsliste
-      tbody.querySelectorAll('.btn-copy-kw').forEach(btn => {
-        btn.addEventListener('click', (e) => copyWeekPlanToNext(planSelectedEmpId, e.currentTarget.dataset.copyMon));
-      });
-      tbody.querySelectorAll('.btn-reset-kw').forEach(btn => {
-        btn.addEventListener('click', (e) => resetWeekPlanToDefault(planSelectedEmpId, e.currentTarget.dataset.resetMon));
-      });
-
-      tbody.querySelectorAll('.plan-toggle-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const iso = e.currentTarget.dataset.iso;
-          const part = e.currentTarget.dataset.part;
-          const eff = getEffectivePlan(planSelectedEmpId, iso);
-          const cur = eff
-            ? { morning: !!eff.morning, afternoon: !!eff.afternoon, status: eff.status || 'WORK', customStart: eff.customStart || '', customEnd: eff.customEnd || '', note: eff.note || '' }
-            : { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
-
-          cur.status = 'WORK';
-          cur.customStart = '';
-          cur.customEnd = '';
-          cur[part] = !cur[part];
-
-          if (!cur.morning && !cur.afternoon && !cur.note) {
-            if (getDefaultDayPlan(planSelectedEmpId, iso)) {
-              store.plan[iso] = { morning: false, afternoon: false, status: 'FREI', customStart: '', customEnd: '', note: '' };
-            } else {
-              delete store.plan[iso];
-            }
-          } else {
-            store.plan[iso] = cur;
-          }
-          saveEmployeeAndSync(planSelectedEmpId, true);
-          renderPlanView();
+      // Event Listener für Desktop & Mobil binden
+      [tbody, mobileCont].filter(Boolean).forEach(rootEl => {
+        rootEl.querySelectorAll('.btn-copy-kw').forEach(btn => {
+          btn.addEventListener('click', (e) => copyWeekPlanForward(planSelectedEmpId, e.currentTarget.dataset.copyMon, planYear));
         });
-      });
+        rootEl.querySelectorAll('.btn-reset-kw').forEach(btn => {
+          btn.addEventListener('click', (e) => resetWeekPlanToDefault(planSelectedEmpId, e.currentTarget.dataset.resetMon));
+        });
 
-      tbody.querySelectorAll('.plan-status-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const iso = e.currentTarget.dataset.iso;
-          const st = e.currentTarget.dataset.st;
-          const eff = getEffectivePlan(planSelectedEmpId, iso);
-          const cur = eff
-            ? { morning: !!eff.morning, afternoon: !!eff.afternoon, status: eff.status || 'WORK', customStart: eff.customStart || '', customEnd: eff.customEnd || '', note: eff.note || '' }
-            : { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
+        rootEl.querySelectorAll('.plan-toggle-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const iso = e.currentTarget.dataset.iso;
+            const part = e.currentTarget.dataset.part;
+            const eff = getEffectivePlan(planSelectedEmpId, iso);
+            const cur = eff
+              ? { morning: !!eff.morning, afternoon: !!eff.afternoon, status: (eff.status && eff.status !== 'FREI') ? eff.status : 'WORK', customStart: eff.customStart || '', customEnd: eff.customEnd || '', note: eff.note || '' }
+              : { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
 
-          if (cur.status === st) {
-            // Status wieder abwählen -> zurück zu Arbeit oder Standard
             cur.status = 'WORK';
-            if (!cur.morning && !cur.afternoon && !cur.customStart && !cur.note) {
-              delete store.plan[iso];
+            cur.customStart = '';
+            cur.customEnd = '';
+            cur[part] = !cur[part];
+
+            if (!cur.morning && !cur.afternoon && !cur.note) {
+              if (getDefaultDayPlan(planSelectedEmpId, iso)) {
+                store.plan[iso] = { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
+              } else {
+                delete store.plan[iso];
+              }
             } else {
               store.plan[iso] = cur;
             }
-          } else {
-            cur.status = st;
-            store.plan[iso] = cur;
-          }
-          saveEmployeeAndSync(planSelectedEmpId, true);
-          renderPlanView();
+            saveEmployeeAndSync(planSelectedEmpId, true);
+            renderPlanView();
+          });
         });
-      });
 
-      tbody.querySelectorAll('.plan-custom-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => openPlanCellModal(planSelectedEmpId, e.currentTarget.dataset.iso));
+        rootEl.querySelectorAll('.plan-status-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const iso = e.currentTarget.dataset.iso;
+            const st = e.currentTarget.dataset.st;
+            const eff = getEffectivePlan(planSelectedEmpId, iso);
+            const cur = eff
+              ? { morning: !!eff.morning, afternoon: !!eff.afternoon, status: (eff.status && eff.status !== 'FREI') ? eff.status : 'WORK', customStart: eff.customStart || '', customEnd: eff.customEnd || '', note: eff.note || '' }
+              : { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
+
+            if (cur.status === st) {
+              cur.status = 'WORK';
+              if (!cur.morning && !cur.afternoon && !cur.customStart && !cur.note) {
+                delete store.plan[iso];
+              } else {
+                store.plan[iso] = cur;
+              }
+            } else {
+              cur.status = st;
+              store.plan[iso] = cur;
+            }
+            saveEmployeeAndSync(planSelectedEmpId, true);
+            renderPlanView();
+          });
+        });
+
+        rootEl.querySelectorAll('.plan-custom-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => openPlanCellModal(planSelectedEmpId, e.currentTarget.dataset.iso));
+        });
       });
     }
 
@@ -2489,7 +2702,7 @@ function doGet(e) {
 
       document.getElementById('team-plan-thead').innerHTML = `
         <tr>
-          <th class="py-3 px-4 w-44">Mitarbeiterin</th>
+          <th class="py-3 px-4 w-44">Mitarbeiter/-in</th>
           ${days.map(d => {
             const iso = toISODate(d);
             const isToday = iso === todayIso;
@@ -2510,7 +2723,7 @@ function doGet(e) {
       const afternoonCount = [0, 0, 0, 0, 0, 0, 0];
 
       if (settingsDB.employees.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">Noch keine Mitarbeiterinnen angelegt.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">Noch keine Mitarbeiter/-in angelegt.</td></tr>`;
       }
 
       settingsDB.employees.forEach(emp => {
@@ -2569,15 +2782,15 @@ function doGet(e) {
 
     function renderTimesheetsView() {
       const sel = document.getElementById('ts-emp-filter');
-      sel.innerHTML = '<option value="ALL">👥 Alle Mitarbeiterinnen</option>';
+      sel.innerHTML = '<option value="ALL">👥 Alle Mitarbeiter/-in</option>';
       settingsDB.employees.forEach(emp => {
         const opt = document.createElement('option');
         opt.value = emp.id;
         opt.textContent = emp.name;
         sel.appendChild(opt);
       });
-      if (tsSelectedEmpFilter !== 'ALL' && !getEmployeeById(tsSelectedEmpFilter)) {
-        tsSelectedEmpFilter = 'ALL';
+      if (!tsSelectedEmpFilter || (tsSelectedEmpFilter !== 'ALL' && !getEmployeeById(tsSelectedEmpFilter))) {
+        tsSelectedEmpFilter = getDefaultTimesheetFilter();
       }
       sel.value = tsSelectedEmpFilter;
 
@@ -2732,7 +2945,7 @@ function doGet(e) {
 
       thead.innerHTML = `
         <tr>
-          <th class="py-3 px-4">Mitarbeiterin</th>
+          <th class="py-3 px-4">Mitarbeiter/-in</th>
           <th class="py-3 px-3 text-right">Ist / Plan</th>
           <th class="py-3 px-3 text-right">Übertrag</th>
           <th class="py-3 px-3 text-right">Monat</th>
@@ -2745,7 +2958,7 @@ function doGet(e) {
 
       tbody.innerHTML = '';
       if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400">Keine Mitarbeiterinnen vorhanden.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400">Keine Mitarbeiter/-in vorhanden.</td></tr>';
       }
 
       rows.forEach(({ emp, s, v }) => {
@@ -3112,6 +3325,193 @@ function doGet(e) {
       showToast(overwriteAll ? 'Praxis-Arbeitszeiten für alle Zeiten gespeichert' : `Praxis-Arbeitszeiten ab ${formatDateSimpleDE(validFromDate)} übernommen`);
     }
 
+    function getVacationRangesForEmployee(empId, year) {
+      const store = ensureEmpStore(empId);
+      const vacDays = [];
+      for (let m = 0; m < 12; m++) {
+        const daysInMonth = new Date(year, m + 1, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = toISODate(new Date(year, m, d));
+          if (isHoliday(iso)) continue;
+          const e = store.entries[iso];
+          const p = getEffectivePlan(empId, iso);
+          const isVac = (e && e.status === 'URLAUB') || ((!e || !e.status || e.status === 'WORK') && p && p.status === 'URLAUB');
+          if (isVac) {
+            vacDays.push({ iso, note: (p && p.note) || (e && e.note) || '' });
+          }
+        }
+      }
+
+      const ranges = [];
+      vacDays.forEach(item => {
+        const prev = ranges[ranges.length - 1];
+        if (!prev) {
+          ranges.push({ from: item.iso, to: item.iso, dates: [item.iso], note: item.note });
+          return;
+        }
+        // Prüfen, ob dazwischen nur arbeitsfreie Tage (WE/Feiertag/kein Plan) liegen
+        let canMerge = true;
+        const check = parseISODate(prev.to);
+        check.setDate(check.getDate() + 1);
+        const curDate = parseISODate(item.iso);
+        while (check < curDate) {
+          const cIso = toISODate(check);
+          const wd = check.getDay();
+          const cEff = getEffectivePlan(empId, cIso);
+          if (!isHoliday(cIso) && wd !== 0 && wd !== 6 && calcPlanHours(cEff, cIso) > 0) {
+            canMerge = false;
+            break;
+          }
+          check.setDate(check.getDate() + 1);
+        }
+        if (canMerge) {
+          prev.to = item.iso;
+          prev.dates.push(item.iso);
+          if (!prev.note && item.note) prev.note = item.note;
+        } else {
+          ranges.push({ from: item.iso, to: item.iso, dates: [item.iso], note: item.note });
+        }
+      });
+      return ranges;
+    }
+
+    function renderVacationPlanSection() {
+      document.getElementById('vacplan-year-title').textContent = vacPlanYear;
+
+      const empSel = document.getElementById('vacplan-emp');
+      const prevSelected = empSel.value;
+      empSel.innerHTML = '';
+      settingsDB.employees.forEach(emp => {
+        const opt = document.createElement('option');
+        opt.value = emp.id;
+        opt.textContent = emp.name;
+        empSel.appendChild(opt);
+      });
+      if (prevSelected && getEmployeeById(prevSelected)) empSel.value = prevSelected;
+      else if (activeUserId && getEmployeeById(activeUserId)) empSel.value = activeUserId;
+
+      const list = document.getElementById('settings-vacplan-list');
+      list.innerHTML = '';
+
+      if (settingsDB.employees.length === 0) {
+        list.innerHTML = '<div class="text-xs text-slate-400 italic py-2">Noch keine Mitarbeiter/-in angelegt.</div>';
+        return;
+      }
+
+      settingsDB.employees.forEach(emp => {
+        const vSum = getVacationSummaryForEmployee(emp.id, vacPlanYear);
+        const ranges = getVacationRangesForEmployee(emp.id, vacPlanYear);
+
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 flex flex-col gap-2';
+
+        const rangesHtml = ranges.length === 0
+          ? '<div class="text-xs text-slate-400 italic pl-1">Kein Urlaub eingetragen</div>'
+          : ranges.map(r => {
+              const label = r.from === r.to
+                ? formatDateSimpleDE(r.from)
+                : `${formatDateSimpleDE(r.from)} – ${formatDateSimpleDE(r.to)}`;
+              return `
+                <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                  <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <span class="font-mono font-extrabold text-purple-700 dark:text-purple-300">${label}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-200 text-[10px] font-extrabold">${r.dates.length} Tg.</span>
+                    ${r.note ? `<span class="text-slate-500 truncate">${escapeHTML(r.note)}</span>` : ''}
+                  </div>
+                  <button type="button" data-vp-emp="${emp.id}" data-vp-dates="${r.dates.join(',')}" class="btn-del-vp-range text-rose-500 hover:text-rose-700 font-bold px-1.5 shrink-0" title="Urlaubszeitraum entfernen">✕</button>
+                </div>
+              `;
+            }).join('');
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full text-white text-[10px] font-extrabold flex items-center justify-center shrink-0" style="background:${escapeHTML(emp.color || '#0d9488')}">${escapeHTML(emp.short || emp.name.slice(0,2).toUpperCase())}</span>
+              <span class="font-extrabold text-sm">${escapeHTML(emp.name)}</span>
+            </div>
+            <span class="text-xs font-extrabold ${vSum.remaining < 0 ? 'text-rose-600' : 'text-purple-700 dark:text-purple-300'}">
+              Rest: ${fmtDays(vSum.remaining)} Tg. <span class="text-slate-400 font-semibold">(${fmtDays(vSum.used)} / ${fmtDays(vSum.total)})</span>
+            </span>
+          </div>
+          <div class="flex flex-col gap-1.5">${rangesHtml}</div>
+        `;
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll('.btn-del-vp-range').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const empId = e.currentTarget.dataset.vpEmp;
+          const dates = (e.currentTarget.dataset.vpDates || '').split(',').filter(Boolean);
+          if (!dates.length || !confirm(`Diesen Urlaub (${dates.length} Tag(e)) entfernen?`)) return;
+          const store = ensureEmpStore(empId);
+          dates.forEach(iso => {
+            if (store.plan[iso] && store.plan[iso].status === 'URLAUB') delete store.plan[iso];
+            if (store.entries[iso] && store.entries[iso].status === 'URLAUB') {
+              if (!store.entries[iso].blocks || store.entries[iso].blocks.length === 0) delete store.entries[iso];
+              else store.entries[iso].status = 'WORK';
+            }
+          });
+          saveEmployeeAndSync(empId, true);
+          renderSettingsView();
+          showToast('Urlaub entfernt');
+        });
+      });
+    }
+
+    function addVacationRangeFromSettings() {
+      const empId = document.getElementById('vacplan-emp').value;
+      const fromIso = document.getElementById('vacplan-from').value;
+      const toIso = document.getElementById('vacplan-to').value || fromIso;
+      const note = document.getElementById('vacplan-note').value.trim();
+
+      if (!empId) { showToast('Bitte Mitarbeiter/-in wählen', 'error'); return; }
+      if (!fromIso) { showToast('Bitte Startdatum eingeben', 'error'); return; }
+      if (toIso < fromIso) { showToast('Bis-Datum muss nach Von-Datum liegen', 'error'); return; }
+
+      const store = ensureEmpStore(empId);
+      const hasDefaultWeek = store.defaultWeekHistory && store.defaultWeekHistory.length > 0;
+      const cur = parseISODate(fromIso);
+      const end = parseISODate(toIso);
+      let added = 0;
+
+      while (cur <= end) {
+        const iso = toISODate(cur);
+        if (!isHoliday(iso)) {
+          const eff = getEffectivePlan(empId, iso);
+          const ph = getPracticeDayHoursForDate(iso);
+          const isWorkDay = hasDefaultWeek
+            ? !!(eff && (eff.morning || eff.afternoon || eff.customStart))
+            : !!(ph.mOn || ph.aOn);
+
+          if (isWorkDay) {
+            store.plan[iso] = {
+              morning: eff ? !!eff.morning : !!ph.mOn,
+              afternoon: eff ? !!eff.afternoon : !!ph.aOn,
+              status: 'URLAUB',
+              customStart: (eff && eff.customStart) || '',
+              customEnd: (eff && eff.customEnd) || '',
+              note: note || (eff && eff.note) || ''
+            };
+            added++;
+          }
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      if (added === 0) {
+        showToast('Keine Arbeitstage im Zeitraum (WE/Feiertag/kein Plan)', 'info');
+        return;
+      }
+
+      vacPlanYear = parseInt(fromIso.slice(0, 4), 10);
+      saveEmployeeAndSync(empId, true);
+      document.getElementById('vacplan-from').value = '';
+      document.getElementById('vacplan-to').value = '';
+      document.getElementById('vacplan-note').value = '';
+      renderSettingsView();
+      showToast(`Urlaub eingetragen (${added} Tag${added === 1 ? '' : 'e'})`);
+    }
+
     function renderSettingsView() {
       const uSel = document.getElementById('setting-active-user');
       uSel.innerHTML = '<option value="">— Bitte wählen —</option>';
@@ -3131,7 +3531,7 @@ function doGet(e) {
       const empList = document.getElementById('settings-emp-list');
       empList.innerHTML = '';
       if (settingsDB.employees.length === 0) {
-        empList.innerHTML = '<tr><td colspan="5" class="py-4 px-3 text-xs text-slate-400 italic">Noch keine Mitarbeiterinnen angelegt.</td></tr>';
+        empList.innerHTML = '<tr><td colspan="5" class="py-4 px-3 text-xs text-slate-400 italic">Noch keine Mitarbeiter/-in angelegt.</td></tr>';
       }
       const curYear = new Date().getFullYear();
       settingsDB.employees.forEach(emp => {
@@ -3174,7 +3574,7 @@ function doGet(e) {
         btn.addEventListener('click', (e) => {
           const id = e.currentTarget.dataset.delEmp;
           const emp = getEmployeeById(id);
-          if (!emp || !confirm(`Mitarbeiterin "${emp.name}" wirklich aus der Liste entfernen?`)) return;
+          if (!emp || !confirm(`Mitarbeiter/-in "${emp.name}" wirklich aus der Liste entfernen?`)) return;
           settingsDB.employees = settingsDB.employees.filter(x => x.id !== id);
           if (activeUserId === id) {
             activeUserId = '';
@@ -3182,10 +3582,11 @@ function doGet(e) {
           }
           saveSettingsAndSync(true);
           renderSettingsView();
-          showToast('Mitarbeiterin entfernt');
+          showToast('Mitarbeiter/-in entfernt');
         });
       });
 
+      renderVacationPlanSection();
       renderPracticeHoursTable();
 
       document.getElementById('round-interval').value = settingsDB.rounding.interval;
@@ -3258,7 +3659,7 @@ function doGet(e) {
         <table class="print-table">
           <thead>
             <tr>
-              <th style="width:18%;">Mitarbeiterin</th>
+              <th style="width:18%;">Mitarbeiter/-in</th>
               ${days.map(d => {
                 const hol = isHoliday(toISODate(d));
                 return `<th style="text-align:center;">${WD_SHORT[d.getDay()]} ${formatShortDate(d)}${hol ? `<br><span style="font-size:9px;font-weight:600;">${escapeHTML(hol)}</span>` : ''}</th>`;
@@ -3353,7 +3754,7 @@ function doGet(e) {
           </table>
 
           <div class="print-avoid-break" style="display:flex;justify-content:space-between;margin-top:24px;gap:40px;font-size:10px;">
-            <div style="flex:1;border-top:1px solid #334155;padding-top:4px;">Datum, Unterschrift Mitarbeiterin (${escapeHTML(emp.name)})</div>
+            <div style="flex:1;border-top:1px solid #334155;padding-top:4px;">Datum, Unterschrift Mitarbeiter/-in (${escapeHTML(emp.name)})</div>
             <div style="flex:1;border-top:1px solid #334155;padding-top:4px;">Datum, Unterschrift Praxisleitung</div>
           </div>
         </div>
@@ -3398,7 +3799,7 @@ function doGet(e) {
           <table class="print-table">
             <thead>
               <tr>
-                <th>Mitarbeiterin</th>
+                <th>Mitarbeiter/-in</th>
                 <th style="text-align:right;">Ist-Std.</th>
                 <th style="text-align:right;">Plan-Std.</th>
                 <th style="text-align:right;">Übertrag</th>
@@ -3434,7 +3835,7 @@ function doGet(e) {
       const targetEmps = tsSelectedEmpFilter === 'ALL'
         ? settingsDB.employees
         : settingsDB.employees.filter(e => e.id === tsSelectedEmpFilter);
-      const rows = [['Mitarbeiterin', 'Datum', 'Feiertag', 'Plan', 'Block 1', 'Block 2', 'Status', 'Ist (h)', 'Plan (h)', 'Diff (h)', 'Übertrag (h)', 'Korrektur (h)', 'Konto (h)', 'Resturlaub (Tg)', 'Notiz']];
+      const rows = [['Mitarbeiter/-in', 'Datum', 'Feiertag', 'Plan', 'Block 1', 'Block 2', 'Status', 'Ist (h)', 'Plan (h)', 'Diff (h)', 'Übertrag (h)', 'Korrektur (h)', 'Konto (h)', 'Resturlaub (Tg)', 'Notiz']];
       const daysInMonth = new Date(tsYear, tsMonth + 1, 0).getDate();
 
       targetEmps.forEach(emp => {
@@ -3761,7 +4162,7 @@ function doGet(e) {
         };
         if (obj.status === 'WORK' && !obj.morning && !obj.afternoon && !obj.customStart && !obj.note) {
           if (getDefaultDayPlan(modalPlanCtx.empId, modalPlanCtx.iso)) {
-            store.plan[modalPlanCtx.iso] = { morning: false, afternoon: false, status: 'FREI', customStart: '', customEnd: '', note: '' };
+            store.plan[modalPlanCtx.iso] = { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
           } else {
             delete store.plan[modalPlanCtx.iso];
           }
@@ -3784,7 +4185,7 @@ function doGet(e) {
 
       // Einstellungen Events
       document.getElementById('setting-active-user').addEventListener('change', (e) => {
-        if (e.target.value) { setActiveUser(e.target.value); showToast('Aktive Benutzerin gewechselt'); }
+        if (e.target.value) { setActiveUser(e.target.value); showToast('Aktive Person gewechselt'); }
       });
       document.getElementById('setting-practice-name').addEventListener('change', (e) => {
         settingsDB.practiceName = e.target.value.trim() || 'PraxisZeit';
@@ -3890,6 +4291,12 @@ function doGet(e) {
         }
       });
 
+      // Urlaubsplan (Einstellungen)
+      document.getElementById('btn-vacplan-year-prev').addEventListener('click', () => { vacPlanYear--; renderVacationPlanSection(); });
+      document.getElementById('btn-vacplan-year-next').addEventListener('click', () => { vacPlanYear++; renderVacationPlanSection(); });
+      document.getElementById('btn-vacplan-add').addEventListener('click', addVacationRangeFromSettings);
+
+      tsSelectedEmpFilter = getDefaultTimesheetFilter();
       switchView('punch');
       checkActiveUserRequired();
 
