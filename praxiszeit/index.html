@@ -220,7 +220,7 @@
           </span>
           <button type="button" id="btn-desktop-quick-sync" class="text-brand-600 dark:text-brand-400 font-bold hover:underline">Sync ↻</button>
         </div>
-        <div class="text-[10px] text-slate-400 font-semibold">PraxisZeit v1.5</div>
+        <div class="text-[10px] text-slate-400 font-semibold">PraxisZeit v1.6</div>
       </div>
     </aside>
 
@@ -391,7 +391,7 @@
           <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
               <h1 class="text-xl lg:text-2xl font-black text-slate-900 dark:text-white">Mein Plan (Monatsansicht)</h1>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Feste Arbeitstage laufen automatisch über den Standard-Wochenplan. Abweichungen (Urlaub, Krank, Tausch) einfach direkt in der Liste antippen.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Feste Arbeitstage laufen automatisch über den Standard-Wochenplan. Änderungen für eine Woche über den Stift (✏️) in der KW-Zeile bearbeiten.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="plan-emp-select" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold"></select>
@@ -460,15 +460,13 @@
 
             <!-- Desktop-Tabelle -->
             <div class="hidden md:block overflow-x-auto">
-              <table class="w-full text-left border-collapse min-w-[660px]">
+              <table class="w-full text-left border-collapse min-w-[600px]">
                 <thead class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <tr>
-                    <th class="py-2.5 px-4 w-36">Datum</th>
-                    <th class="py-2.5 px-3">Einsatz (1-Klick umschalten)</th>
-                    <th class="py-2.5 px-3 w-44">Status / Abwesenheit</th>
-                    <th class="py-2.5 px-3 w-36">Hinweis</th>
-                    <th class="py-2.5 px-3 text-right w-20">Plan-Std.</th>
-                    <th class="py-2.5 px-3 text-right w-12">✏️</th>
+                    <th class="py-2.5 px-4 w-40">Datum</th>
+                    <th class="py-2.5 px-3">Eingetragener Einsatz</th>
+                    <th class="py-2.5 px-3">Hinweis / Notiz</th>
+                    <th class="py-2.5 px-4 text-right w-24">Plan-Std.</th>
                   </tr>
                 </thead>
                 <tbody id="plan-month-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
@@ -997,6 +995,32 @@
       <div class="flex gap-2">
         <button type="button" id="btn-modal-save-plan" class="flex-1 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-extrabold rounded-xl text-sm">💾 Plan speichern</button>
         <button type="button" id="btn-modal-reset-plan" class="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold rounded-xl text-xs" title="Auf Standard-Wochenplan zurücksetzen">↺ Standard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: GANZE WOCHE BEARBEITEN (AUS MEIN PLAN)             -->
+  <!-- ========================================================= -->
+  <div id="modal-edit-week" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-3xl rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col gap-4 max-h-[92vh]">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 shrink-0">
+        <div>
+          <h3 id="modal-week-title" class="text-base sm:text-lg font-black">Woche bearbeiten</h3>
+          <div id="modal-week-subtitle" class="text-xs text-slate-500"></div>
+        </div>
+        <button type="button" id="btn-close-week-modal" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-slate-500">✕</button>
+      </div>
+
+      <div id="modal-week-days" class="flex-1 overflow-y-auto flex flex-col gap-2.5 pr-1"></div>
+
+      <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 shrink-0">
+        <button type="button" id="btn-modal-save-week" class="flex-1 py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white font-extrabold rounded-xl text-sm shadow-sm active:scale-[0.99] transition">
+          💾 Ganze Woche speichern
+        </button>
+        <button type="button" id="btn-modal-reset-week" class="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-xs transition" title="Alle 7 Tage auf den Standard-Wochenplan zurücksetzen">
+          ↺ Woche auf Standard
+        </button>
       </div>
     </div>
   </div>
@@ -2413,21 +2437,19 @@ function doGet(e) {
       if (mobileCont) mobileCont.innerHTML = '';
 
       if (!planSelectedEmpId) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-slate-400">Bitte zuerst Mitarbeiter/-in in den Einstellungen anlegen.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-slate-400">Bitte zuerst Mitarbeiter/-in in den Einstellungen anlegen.</td></tr>';
         if (mobileCont) mobileCont.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">Bitte zuerst Mitarbeiter/-in in den Einstellungen anlegen.</div>';
         return;
       }
 
       renderDefaultWeekEditor(planSelectedEmpId);
 
-      const store = ensureEmpStore(planSelectedEmpId);
       const daysInMonth = new Date(planYear, planMonth + 1, 0).getDate();
       const todayIso = toISODate(new Date());
       const endOfPlanYear = new Date(planYear, 11, 31);
       let monthTotalHours = 0;
       let lastKW = -1;
 
-      // Vorab Wochenstunden für KW-Kopfzeilen berechnen
       const kwHoursMap = {};
       for (let d = 1; d <= daysInMonth; d++) {
         const dateObj = new Date(planYear, planMonth, d);
@@ -2448,7 +2470,7 @@ function doGet(e) {
         const isWe = wd === 0 || wd === 6;
         const hol = isHoliday(iso);
 
-        // KW-Trennzeile (Desktop + Mobil)
+        // KW-Trennzeile (Desktop + Mobil) mit Stift-Button für die ganze Woche
         if (kw !== lastKW) {
           lastKW = kw;
           const monDate = getMondayOf(dateObj);
@@ -2462,11 +2484,14 @@ function doGet(e) {
           const kwTr = document.createElement('tr');
           kwTr.className = 'bg-slate-200/80 dark:bg-slate-800 border-t-2 border-slate-300 dark:border-slate-700';
           kwTr.innerHTML = `
-            <td colspan="6" class="py-2 px-4">
+            <td colspan="4" class="py-2 px-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-black uppercase tracking-wider text-brand-700 dark:text-brand-300">KW ${kw}</span>
                   <span class="text-[11px] font-bold text-slate-600 dark:text-slate-400">(${fmtHours(kwHoursMap[kw] || 0)} h in diesem Monat)</span>
+                  <button type="button" data-edit-mon="${monIso}" class="btn-edit-kw ml-1 px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-extrabold shadow-xs active:scale-95 transition" title="Ganze KW ${kw} bearbeiten">
+                    ✏️ Bearbeiten
+                  </button>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-copy-mon="${monIso}" class="btn-copy-kw px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-400 dark:border-slate-600 hover:border-brand-500 text-[11px] font-extrabold text-brand-700 dark:text-brand-300 active:scale-95 transition">
@@ -2485,9 +2510,14 @@ function doGet(e) {
             const kwMob = document.createElement('div');
             kwMob.className = 'bg-slate-200/90 dark:bg-slate-800 px-3 py-2.5 flex flex-col gap-2';
             kwMob.innerHTML = `
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-black uppercase tracking-wider text-brand-800 dark:text-brand-300">KW ${kw}</span>
-                <span class="text-xs font-bold text-slate-600 dark:text-slate-300">${fmtHours(kwHoursMap[kw] || 0)} h</span>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-black uppercase tracking-wider text-brand-800 dark:text-brand-300">KW ${kw}</span>
+                  <span class="text-xs font-bold text-slate-600 dark:text-slate-300">${fmtHours(kwHoursMap[kw] || 0)} h</span>
+                </div>
+                <button type="button" data-edit-mon="${monIso}" class="btn-edit-kw px-3 py-1 rounded-xl bg-brand-600 text-white text-xs font-extrabold active:scale-95 transition">
+                  ✏️ Woche
+                </button>
               </div>
               <div class="flex gap-1.5">
                 <button type="button" data-copy-mon="${monIso}" class="btn-copy-kw flex-1 py-1.5 px-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-400 dark:border-slate-600 text-[11px] font-extrabold text-brand-700 dark:text-brand-300 active:scale-95 transition truncate">
@@ -2506,88 +2536,66 @@ function doGet(e) {
         const eff = getEffectivePlan(planSelectedEmpId, iso);
         const pObj = eff || { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '', isDefault: false, isOverride: false };
         const dayHours = calcPlanHours(eff, iso);
+        const desc = describePlan(eff, iso);
 
-        const mActive = (pObj.status || 'WORK') === 'WORK' && pObj.morning && !pObj.customStart;
-        const aActive = (pObj.status || 'WORK') === 'WORK' && pObj.afternoon && !pObj.customStart;
+        // Nur das anzeigen, was tatsächlich eingetragen ist (keine Buttons)
+        let entryHtml = '<span class="text-slate-400">—</span>';
+        if (desc.text !== '—') {
+          let timeDetail = '';
+          const st = pObj.status || 'WORK';
+          if (!hol && st === 'WORK' && !(pObj.customStart && pObj.customEnd)) {
+            const parts = [];
+            if (pObj.morning && ph.mOn) parts.push(`${ph.mStart}–${ph.mEnd}`);
+            if (pObj.afternoon && ph.aOn) parts.push(`${ph.aStart}–${ph.aEnd}`);
+            if (parts.length > 0) timeDetail = `<span class="font-mono text-xs text-slate-500 dark:text-slate-400 ml-2">${parts.join(' · ')}</span>`;
+          }
+          entryHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${desc.cls}">${escapeHTML(desc.text)}</span>${timeDetail}`;
+        }
 
         const hintParts = [];
-        if (hol) hintParts.push(`<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-[10px] font-extrabold">🎉 ${escapeHTML(hol)}</span>`);
-        if (pObj.isDefault) hintParts.push('<span class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">Standard</span>');
-        else if (pObj.isOverride) hintParts.push('<span class="px-1.5 py-0.5 rounded bg-brand-100 dark:bg-brand-900/40 text-brand-800 dark:text-brand-200 text-[10px] font-bold">Angepasst</span>');
-        if (pObj.customStart && pObj.customEnd) hintParts.push(`<span class="font-mono text-[11px] font-bold text-slate-700 dark:text-slate-200">${pObj.customStart}–${pObj.customEnd}</span>`);
-        if (pObj.note) hintParts.push(`<span class="text-[11px] text-slate-600 dark:text-slate-300 truncate">${escapeHTML(pObj.note)}</span>`);
+        if (hol && desc.text !== `Feiertag (${hol})`) {
+          hintParts.push(`<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-[10px] font-extrabold">🎉 ${escapeHTML(hol)}</span>`);
+        }
+        if (pObj.isDefault) {
+          hintParts.push('<span class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">Standard</span>');
+        } else if (pObj.isOverride) {
+          hintParts.push('<span class="px-1.5 py-0.5 rounded bg-brand-100 dark:bg-brand-900/40 text-brand-800 dark:text-brand-200 text-[10px] font-bold">Angepasst</span>');
+        }
+        if (pObj.note) {
+          hintParts.push(`<span class="text-xs text-slate-600 dark:text-slate-300">${escapeHTML(pObj.note)}</span>`);
+        }
 
-        // Desktop-Zeile
+        // Desktop-Zeile (reine Anzeige)
         const tr = document.createElement('tr');
-        tr.className = `${isToday ? 'bg-brand-50/80 dark:bg-brand-900/25' : (hol ? 'bg-amber-50/70 dark:bg-amber-950/20' : (isWe ? 'bg-slate-100/70 dark:bg-slate-900/50' : ''))} hover:bg-slate-50 dark:hover:bg-slate-800/40 transition`;
+        tr.className = `${isToday ? 'bg-brand-50/80 dark:bg-brand-900/25' : (hol ? 'bg-amber-50/70 dark:bg-amber-950/20' : (isWe ? 'bg-slate-100/70 dark:bg-slate-900/50' : ''))}`;
         tr.innerHTML = `
-          <td class="py-2 px-4 whitespace-nowrap">
+          <td class="py-2.5 px-4 whitespace-nowrap">
             <span class="font-extrabold ${isToday ? 'text-brand-700 dark:text-brand-300' : (hol ? 'text-amber-700 dark:text-amber-300' : '')}">${WD_SHORT[wd]}, ${String(d).padStart(2, '0')}.${String(planMonth + 1).padStart(2, '0')}.</span>
             ${isToday ? '<span class="ml-1 text-[10px] font-extrabold text-brand-600 dark:text-brand-400">HEUTE</span>' : ''}
             ${hol ? '<span class="ml-1 text-amber-500" title="' + escapeHTML(hol) + '">★</span>' : ''}
           </td>
-          <td class="py-1.5 px-3">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" data-iso="${iso}" data-part="morning" ${!ph.mOn ? 'disabled' : ''} class="plan-toggle-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition ${!ph.mOn ? 'opacity-35 cursor-not-allowed bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700' : (mActive ? 'bg-amber-100 dark:bg-amber-900/50 border-amber-500 text-amber-900 dark:text-amber-200 shadow-xs' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-amber-400')}">
-                ☀️ Früh ${ph.mOn ? `<span class="text-[10px] font-normal opacity-75 hidden lg:inline">(${ph.mStart}–${ph.mEnd})</span>` : ''}
-              </button>
-              <button type="button" data-iso="${iso}" data-part="afternoon" ${!ph.aOn ? 'disabled' : ''} class="plan-toggle-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition ${!ph.aOn ? 'opacity-35 cursor-not-allowed bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700' : (aActive ? 'bg-indigo-100 dark:bg-indigo-900/50 border-indigo-500 text-indigo-900 dark:text-indigo-200 shadow-xs' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-indigo-400')}">
-                🌤️ Nachm. ${ph.aOn ? `<span class="text-[10px] font-normal opacity-75 hidden lg:inline">(${ph.aStart}–${ph.aEnd})</span>` : ''}
-              </button>
-            </div>
-          </td>
-          <td class="py-1.5 px-3">
-            <div class="flex items-center gap-1">
-              ${[
-                { code: 'URLAUB', lbl: '🌴 U', title: 'Urlaub', activeCls: 'bg-purple-600 text-white border-purple-700' },
-                { code: 'KRANK', lbl: '🤒 K', title: 'Krank', activeCls: 'bg-rose-600 text-white border-rose-700' },
-                { code: 'FORTBILDUNG', lbl: '🎓 F', title: 'Fortbildung', activeCls: 'bg-blue-600 text-white border-blue-700' }
-              ].map(s => {
-                const isAct = pObj.status === s.code;
-                return `<button type="button" data-iso="${iso}" data-st="${s.code}" title="${s.title}" class="plan-status-btn px-2 py-1 rounded-lg text-[11px] font-extrabold border transition ${isAct ? s.activeCls : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-slate-500'}">${s.lbl}</button>`;
-              }).join('')}
-            </div>
-          </td>
-          <td class="py-1.5 px-3">
-            <div class="flex flex-wrap items-center gap-1">${hintParts.join(' ')}</div>
-          </td>
-          <td class="py-2 px-3 text-right font-mono font-extrabold text-xs ${dayHours > 0 ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-600'}">
+          <td class="py-2.5 px-3">${entryHtml}</td>
+          <td class="py-2.5 px-3"><div class="flex flex-wrap items-center gap-1.5">${hintParts.join('')}</div></td>
+          <td class="py-2.5 px-4 text-right font-mono font-extrabold text-xs ${dayHours > 0 ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-600'}">
             ${dayHours > 0 ? fmtHours(dayHours) + ' h' : '—'}
-          </td>
-          <td class="py-1.5 px-3 text-right">
-            <button type="button" data-iso="${iso}" class="plan-custom-btn w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs transition" title="Eigene Zeit / Notiz bearbeiten">✏️</button>
           </td>
         `;
         tbody.appendChild(tr);
 
-        // Mobile Karten-Zeile (kompakt & ohne Seitwärts-Scrollen)
+        // Mobile-Zeile (reine, kompakte Anzeige ohne Buttons)
         if (mobileCont) {
           const mobRow = document.createElement('div');
-          mobRow.className = `px-3 py-2.5 flex flex-col gap-2 ${isToday ? 'bg-brand-50/80 dark:bg-brand-900/25' : (hol ? 'bg-amber-50/70 dark:bg-amber-950/20' : (isWe ? 'bg-slate-100/70 dark:bg-slate-900/50' : 'bg-white dark:bg-slate-900'))}`;
+          mobRow.className = `px-3 py-2.5 flex items-center justify-between gap-2 ${isToday ? 'bg-brand-50/80 dark:bg-brand-900/25' : (hol ? 'bg-amber-50/70 dark:bg-amber-950/20' : (isWe ? 'bg-slate-100/70 dark:bg-slate-900/50' : 'bg-white dark:bg-slate-900'))}`;
           mobRow.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+            <div class="min-w-0 flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-sm font-black ${isToday ? 'text-brand-700 dark:text-brand-300' : (hol ? 'text-amber-700 dark:text-amber-300' : '')}">${WD_SHORT[wd]}, ${String(d).padStart(2, '0')}.${String(planMonth + 1).padStart(2, '0')}.</span>
                 ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-brand-600 text-white text-[9px] font-black">HEUTE</span>' : ''}
-                ${hintParts.join('')}
+                ${entryHtml}
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <span class="font-mono text-xs font-extrabold ${dayHours > 0 ? 'text-slate-900 dark:text-white' : 'text-slate-400'}">${dayHours > 0 ? fmtHours(dayHours) + ' h' : '—'}</span>
-                <button type="button" data-iso="${iso}" class="plan-custom-btn w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs flex items-center justify-center active:scale-95">✏️</button>
-              </div>
+              ${hintParts.length ? `<div class="flex flex-wrap items-center gap-1">${hintParts.join('')}</div>` : ''}
             </div>
-            <div class="grid grid-cols-5 gap-1.5">
-              <button type="button" data-iso="${iso}" data-part="morning" ${!ph.mOn ? 'disabled' : ''} class="plan-toggle-btn py-2 px-1 rounded-xl text-[11px] font-extrabold border text-center transition ${!ph.mOn ? 'opacity-30 cursor-not-allowed bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700' : (mActive ? 'bg-amber-100 dark:bg-amber-900/50 border-amber-500 text-amber-900 dark:text-amber-200' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300')}">☀️ Früh</button>
-              <button type="button" data-iso="${iso}" data-part="afternoon" ${!ph.aOn ? 'disabled' : ''} class="plan-toggle-btn py-2 px-1 rounded-xl text-[11px] font-extrabold border text-center transition ${!ph.aOn ? 'opacity-30 cursor-not-allowed bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700' : (aActive ? 'bg-indigo-100 dark:bg-indigo-900/50 border-indigo-500 text-indigo-900 dark:text-indigo-200' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300')}">🌤️ Nach.</button>
-              ${[
-                { code: 'URLAUB', lbl: '🌴 U', activeCls: 'bg-purple-600 text-white border-purple-700' },
-                { code: 'KRANK', lbl: '🤒 K', activeCls: 'bg-rose-600 text-white border-rose-700' },
-                { code: 'FORTBILDUNG', lbl: '🎓 F', activeCls: 'bg-blue-600 text-white border-blue-700' }
-              ].map(s => {
-                const isAct = pObj.status === s.code;
-                return `<button type="button" data-iso="${iso}" data-st="${s.code}" class="plan-status-btn py-2 px-1 rounded-xl text-[11px] font-extrabold border text-center transition ${isAct ? s.activeCls : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600'}">${s.lbl}</button>`;
-              }).join('')}
-            </div>
+            <span class="font-mono text-xs font-extrabold shrink-0 ${dayHours > 0 ? 'text-slate-900 dark:text-white' : 'text-slate-400'}">${dayHours > 0 ? fmtHours(dayHours) + ' h' : '—'}</span>
           `;
           mobileCont.appendChild(mobRow);
         }
@@ -2595,70 +2603,16 @@ function doGet(e) {
 
       document.getElementById('plan-month-total-hours').textContent = `${fmtHours(monthTotalHours)} h`;
 
-      // Event Listener für Desktop & Mobil binden
+      // Event Listener nur für die KW-Zeile (Stift, Kopieren, Standard)
       [tbody, mobileCont].filter(Boolean).forEach(rootEl => {
+        rootEl.querySelectorAll('.btn-edit-kw').forEach(btn => {
+          btn.addEventListener('click', (e) => openWeekEditModal(planSelectedEmpId, e.currentTarget.dataset.editMon));
+        });
         rootEl.querySelectorAll('.btn-copy-kw').forEach(btn => {
           btn.addEventListener('click', (e) => copyWeekPlanForward(planSelectedEmpId, e.currentTarget.dataset.copyMon, planYear));
         });
         rootEl.querySelectorAll('.btn-reset-kw').forEach(btn => {
           btn.addEventListener('click', (e) => resetWeekPlanToDefault(planSelectedEmpId, e.currentTarget.dataset.resetMon));
-        });
-
-        rootEl.querySelectorAll('.plan-toggle-btn').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            const iso = e.currentTarget.dataset.iso;
-            const part = e.currentTarget.dataset.part;
-            const eff = getEffectivePlan(planSelectedEmpId, iso);
-            const cur = eff
-              ? { morning: !!eff.morning, afternoon: !!eff.afternoon, status: eff.status || 'WORK', customStart: eff.customStart || '', customEnd: eff.customEnd || '', note: eff.note || '' }
-              : { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
-
-            cur.status = 'WORK';
-            cur.customStart = '';
-            cur.customEnd = '';
-            cur[part] = !cur[part];
-
-            if (!cur.morning && !cur.afternoon && !cur.note) {
-              if (getDefaultDayPlan(planSelectedEmpId, iso)) {
-                store.plan[iso] = { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
-              } else {
-                delete store.plan[iso];
-              }
-            } else {
-              store.plan[iso] = cur;
-            }
-            saveEmployeeAndSync(planSelectedEmpId, true);
-            renderPlanView();
-          });
-        });
-
-        rootEl.querySelectorAll('.plan-status-btn').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            const iso = e.currentTarget.dataset.iso;
-            const st = e.currentTarget.dataset.st;
-            const eff = getEffectivePlan(planSelectedEmpId, iso);
-            const cur = eff
-              ? { morning: !!eff.morning, afternoon: !!eff.afternoon, status: eff.status || 'WORK', customStart: eff.customStart || '', customEnd: eff.customEnd || '', note: eff.note || '' }
-              : { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
-
-            if (cur.status === st) {
-              cur.status = 'WORK';
-              if (!cur.morning && !cur.afternoon && !cur.customStart && !cur.note) {
-                delete store.plan[iso];
-              } else {
-                store.plan[iso] = cur;
-              }
-            } else {
-              cur.status = st;
-              store.plan[iso] = cur;
-            }
-            saveEmployeeAndSync(planSelectedEmpId, true);
-            renderPlanView();
-          });
-        });
-
-        rootEl.querySelectorAll('.plan-custom-btn').forEach(btn => {
-          btn.addEventListener('click', (e) => openPlanCellModal(planSelectedEmpId, e.currentTarget.dataset.iso));
         });
       });
     }
@@ -3183,6 +3137,74 @@ function doGet(e) {
           renderModalEntryBlocks();
         });
       });
+    }
+
+    let modalWeekCtx = { empId: '', mondayIso: '', dates: [] };
+
+    function openWeekEditModal(empId, mondayIso) {
+      const emp = getEmployeeById(empId);
+      const mon = parseISODate(mondayIso);
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      const kw = getISOWeek(mon);
+
+      modalWeekCtx = { empId, mondayIso, dates: [] };
+      document.getElementById('modal-week-title').textContent = `KW ${kw} bearbeiten – ${emp ? emp.name : ''}`;
+      document.getElementById('modal-week-subtitle').textContent = `${formatDateSimpleDE(mondayIso)} – ${formatDateSimpleDE(toISODate(sun))}`;
+
+      const cont = document.getElementById('modal-week-days');
+      cont.innerHTML = '';
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+        const iso = toISODate(d);
+        const wd = d.getDay();
+        const hol = isHoliday(iso);
+        const ph = getPracticeDayHoursForDate(iso);
+        const eff = getEffectivePlan(empId, iso) || { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
+        const st = eff.status && eff.status !== 'FREI' ? eff.status : 'WORK';
+
+        modalWeekCtx.dates.push(iso);
+
+        const row = document.createElement('div');
+        row.className = `p-3 rounded-2xl border ${hol ? 'bg-amber-50/60 dark:bg-amber-950/20 border-amber-300 dark:border-amber-800' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'} flex flex-col gap-2`;
+        row.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm">${WD_FULL[wd]}, ${formatShortDate(d)}</span>
+              ${hol ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-[10px] font-extrabold">🎉 ${escapeHTML(hol)}</span>` : ''}
+            </div>
+            <select data-wk-iso="${iso}" data-wk-field="status" class="wk-input px-2.5 py-1 rounded-xl text-xs font-bold">
+              <option value="WORK" ${st === 'WORK' ? 'selected' : ''}>💼 Normal (Arbeit)</option>
+              <option value="URLAUB" ${st === 'URLAUB' ? 'selected' : ''}>🌴 Urlaub</option>
+              <option value="KRANK" ${st === 'KRANK' ? 'selected' : ''}>🤒 Krank</option>
+              <option value="FORTBILDUNG" ${st === 'FORTBILDUNG' ? 'selected' : ''}>🎓 Fortbildung</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <div class="sm:col-span-5 flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold ${!ph.mOn ? 'opacity-40' : ''}">
+                <input type="checkbox" data-wk-iso="${iso}" data-wk-field="morning" ${eff.morning ? 'checked' : ''} ${!ph.mOn ? 'disabled' : ''} class="wk-input w-4 h-4 accent-teal-600">
+                <span>☀️ Früh ${ph.mOn ? `<span class="font-normal text-slate-500">(${ph.mStart}–${ph.mEnd})</span>` : '(zu)'}</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold ${!ph.aOn ? 'opacity-40' : ''}">
+                <input type="checkbox" data-wk-iso="${iso}" data-wk-field="afternoon" ${eff.afternoon ? 'checked' : ''} ${!ph.aOn ? 'disabled' : ''} class="wk-input w-4 h-4 accent-teal-600">
+                <span>🌤️ Nachm. ${ph.aOn ? `<span class="font-normal text-slate-500">(${ph.aStart}–${ph.aEnd})</span>` : '(zu)'}</span>
+              </label>
+            </div>
+            <div class="sm:col-span-4 flex items-center gap-1.5">
+              <input type="time" data-wk-iso="${iso}" data-wk-field="customStart" value="${escapeHTML(eff.customStart || '')}" title="Eigene Startzeit (optional)" class="wk-input flex-1 px-2 py-1 rounded-lg text-xs font-bold">
+              <span class="text-slate-400 text-xs">–</span>
+              <input type="time" data-wk-iso="${iso}" data-wk-field="customEnd" value="${escapeHTML(eff.customEnd || '')}" title="Eigene Endzeit (optional)" class="wk-input flex-1 px-2 py-1 rounded-lg text-xs font-bold">
+            </div>
+            <div class="sm:col-span-3">
+              <input type="text" data-wk-iso="${iso}" data-wk-field="note" value="${escapeHTML(eff.note || '')}" placeholder="Notiz..." class="wk-input w-full px-2.5 py-1 rounded-lg text-xs">
+            </div>
+          </div>
+        `;
+        cont.appendChild(row);
+      }
+
+      document.getElementById('modal-edit-week').classList.remove('hidden');
     }
 
     let modalPlanCtx = { empId: '', iso: '', morning: false, afternoon: false };
@@ -4175,6 +4197,42 @@ function doGet(e) {
         document.getElementById('modal-edit-plan').classList.add('hidden');
         refreshActiveView();
         showToast('Tag auf Standard-Wochenplan zurückgesetzt');
+      });
+
+      // Modal: Ganze Woche bearbeiten
+      document.getElementById('btn-close-week-modal').addEventListener('click', () => {
+        document.getElementById('modal-edit-week').classList.add('hidden');
+      });
+      document.getElementById('btn-modal-save-week').addEventListener('click', () => {
+        const store = ensureEmpStore(modalWeekCtx.empId);
+        modalWeekCtx.dates.forEach(iso => {
+          const getEl = (field) => document.querySelector(`#modal-week-days [data-wk-iso="${iso}"][data-wk-field="${field}"]`);
+          const obj = {
+            morning: !!getEl('morning').checked,
+            afternoon: !!getEl('afternoon').checked,
+            status: getEl('status').value || 'WORK',
+            customStart: getEl('customStart').value || '',
+            customEnd: getEl('customEnd').value || '',
+            note: getEl('note').value.trim()
+          };
+          const def = getDefaultDayPlan(modalWeekCtx.empId, iso);
+          const isSameAsDefault = obj.status === 'WORK' && !obj.customStart && !obj.customEnd && !obj.note &&
+            ((!def && !obj.morning && !obj.afternoon) || (def && def.morning === obj.morning && def.afternoon === obj.afternoon));
+
+          if (isSameAsDefault) {
+            delete store.plan[iso];
+          } else {
+            store.plan[iso] = obj;
+          }
+        });
+        saveEmployeeAndSync(modalWeekCtx.empId, true);
+        document.getElementById('modal-edit-week').classList.add('hidden');
+        refreshActiveView();
+        showToast('Woche gespeichert');
+      });
+      document.getElementById('btn-modal-reset-week').addEventListener('click', () => {
+        resetWeekPlanToDefault(modalWeekCtx.empId, modalWeekCtx.mondayIso);
+        document.getElementById('modal-edit-week').classList.add('hidden');
       });
 
       // Einstellungen Events
