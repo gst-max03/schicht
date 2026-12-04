@@ -1,5 +1,5 @@
 const APP_PREFIX = 'praxiszeit-offline-';
-const CACHE_NAME = `${APP_PREFIX}v1.6`; // Bei jedem Update hochzählen!
+const CACHE_NAME = `${APP_PREFIX}v1.7`; // Bei jedem Update hochzählen!
 
 const CACHE_URLS = [
   '/schicht/praxiszeit/',
