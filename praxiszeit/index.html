@@ -220,7 +220,7 @@
           </span>
           <button type="button" id="btn-desktop-quick-sync" class="text-brand-600 dark:text-brand-400 font-bold hover:underline">Sync ↻</button>
         </div>
-        <div class="text-[10px] text-slate-400 font-semibold">PraxisZeit v1.4</div>
+        <div class="text-[10px] text-slate-400 font-semibold">PraxisZeit v1.5</div>
       </div>
     </aside>
 
@@ -352,7 +352,6 @@
                   <button type="button" data-status="URLAUB" class="status-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition">🌴 Urlaub</button>
                   <button type="button" data-status="KRANK" class="status-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition">🤒 Krank</button>
                   <button type="button" data-status="FORTBILDUNG" class="status-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition">🎓 Fortbildung</button>
-                  <button type="button" data-status="FREI" class="status-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition">☕ Frei</button>
                 </div>
               </div>
 
@@ -928,7 +927,6 @@
           <option value="URLAUB">🌴 Urlaub</option>
           <option value="KRANK">🤒 Krank</option>
           <option value="FORTBILDUNG">🎓 Fortbildung</option>
-          <option value="FREI">☕ Frei</option>
         </select>
       </div>
 
@@ -1065,8 +1063,7 @@
       WORK: { label: 'Arbeit', badge: 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300' },
       URLAUB: { label: 'Urlaub', badge: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' },
       KRANK: { label: 'Krank', badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300' },
-      FORTBILDUNG: { label: 'Fortbildung', badge: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' },
-      FREI: { label: 'Frei', badge: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400' }
+      FORTBILDUNG: { label: 'Fortbildung', badge: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' }
     };
 
     function defaultPracticeHours() {
@@ -1452,7 +1449,7 @@
     }
 
     function calcPlanHours(planObj, isoDate) {
-      if (!planObj || planObj.status === 'FREI') return 0;
+      if (!planObj) return 0;
       if (planObj.customStart && planObj.customEnd) {
         return Math.round((calcBlockMinutes(planObj.customStart, planObj.customEnd) / 60) * 100) / 100;
       }
@@ -1473,9 +1470,10 @@
       const plan = calcPlanHours(p, isoDate);
       const todayIso = toISODate(new Date());
 
-      const status = (e && e.status && e.status !== 'WORK')
+      const rawStatus = (e && e.status && e.status !== 'WORK')
         ? e.status
         : (p && p.status && p.status !== 'WORK' ? p.status : 'WORK');
+      const status = rawStatus === 'FREI' ? 'WORK' : rawStatus;
 
       let ist = worked;
       let diff = 0;
@@ -1518,7 +1516,6 @@
       if (st === 'URLAUB') return { text: 'Urlaub', short: 'Urlaub', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200' };
       if (st === 'KRANK') return { text: 'Krank', short: 'Krank', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200' };
       if (st === 'FORTBILDUNG') return { text: 'Fortbildung', short: 'Fortb.', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200' };
-      if (st === 'FREI') return { text: '—', short: '—', cls: 'text-slate-400' };
       if (hol) return { text: `Feiertag (${hol})`, short: '🎉 Feiertag', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200' };
       if (planObj.customStart && planObj.customEnd) {
         return { text: `${planObj.customStart}–${planObj.customEnd}`, short: `${planObj.customStart}–${planObj.customEnd}`, cls: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100' };
@@ -1957,6 +1954,7 @@ function doGet(e) {
       const existing = store.entries[selectedPunchDate];
       if (existing) {
         punchDraft = JSON.parse(JSON.stringify(existing));
+        if (punchDraft.status === 'FREI') punchDraft.status = 'WORK';
         if (!Array.isArray(punchDraft.blocks)) punchDraft.blocks = [];
       } else {
         punchDraft = { status: 'WORK', blocks: [], note: '' };
@@ -2134,7 +2132,7 @@ function doGet(e) {
         const active = iso === selectedPunchDate;
         const timesStr = entry && entry.blocks && entry.blocks.length
           ? entry.blocks.map(b => `${b.in || '--'}–${b.out || '--'}`).join(' · ')
-          : (entry && entry.status && entry.status !== 'WORK' ? STATUS_META[entry.status].label : 'Keine Buchung');
+          : (entry && entry.status && entry.status !== 'WORK' && STATUS_META[entry.status] ? STATUS_META[entry.status].label : 'Keine Buchung');
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -2359,7 +2357,7 @@ function doGet(e) {
           store.plan[dstIso] = {
             morning: !!eff.morning,
             afternoon: !!eff.afternoon,
-            status: (eff.status && eff.status !== 'FREI') ? eff.status : 'WORK',
+            status: eff.status || 'WORK',
             customStart: eff.customStart || '',
             customEnd: eff.customEnd || '',
             note: eff.note || ''
@@ -2612,7 +2610,7 @@ function doGet(e) {
             const part = e.currentTarget.dataset.part;
             const eff = getEffectivePlan(planSelectedEmpId, iso);
             const cur = eff
-              ? { morning: !!eff.morning, afternoon: !!eff.afternoon, status: (eff.status && eff.status !== 'FREI') ? eff.status : 'WORK', customStart: eff.customStart || '', customEnd: eff.customEnd || '', note: eff.note || '' }
+              ? { morning: !!eff.morning, afternoon: !!eff.afternoon, status: eff.status || 'WORK', customStart: eff.customStart || '', customEnd: eff.customEnd || '', note: eff.note || '' }
               : { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
 
             cur.status = 'WORK';
@@ -2640,7 +2638,7 @@ function doGet(e) {
             const st = e.currentTarget.dataset.st;
             const eff = getEffectivePlan(planSelectedEmpId, iso);
             const cur = eff
-              ? { morning: !!eff.morning, afternoon: !!eff.afternoon, status: (eff.status && eff.status !== 'FREI') ? eff.status : 'WORK', customStart: eff.customStart || '', customEnd: eff.customEnd || '', note: eff.note || '' }
+              ? { morning: !!eff.morning, afternoon: !!eff.afternoon, status: eff.status || 'WORK', customStart: eff.customStart || '', customEnd: eff.customEnd || '', note: eff.note || '' }
               : { morning: false, afternoon: false, status: 'WORK', customStart: '', customEnd: '', note: '' };
 
             if (cur.status === st) {
@@ -3147,6 +3145,7 @@ function doGet(e) {
         empId, iso,
         draft: existing ? JSON.parse(JSON.stringify(existing)) : { status: 'WORK', blocks: [{ in: '', out: '' }], note: '' }
       };
+      if (modalEntryCtx.draft.status === 'FREI') modalEntryCtx.draft.status = 'WORK';
       if (!Array.isArray(modalEntryCtx.draft.blocks)) modalEntryCtx.draft.blocks = [];
       if (modalEntryCtx.draft.blocks.length === 0) modalEntryCtx.draft.blocks.push({ in: '', out: '' });
 
@@ -3752,11 +3751,6 @@ function doGet(e) {
               </tr>
             </tfoot>
           </table>
-
-          <div class="print-avoid-break" style="display:flex;justify-content:space-between;margin-top:24px;gap:40px;font-size:10px;">
-            <div style="flex:1;border-top:1px solid #334155;padding-top:4px;">Datum, Unterschrift Mitarbeiter/-in (${escapeHTML(emp.name)})</div>
-            <div style="flex:1;border-top:1px solid #334155;padding-top:4px;">Datum, Unterschrift Praxisleitung</div>
-          </div>
         </div>
       `;
     }
