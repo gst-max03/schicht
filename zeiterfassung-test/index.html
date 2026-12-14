@@ -177,10 +177,21 @@
         color: #000000 !important;
       }
 
-      /* Dark-Mode Farben beim Drucken auf Hell zwingen */
-      .dark .shift-cell-FEIERTAG { background-color: #ffffff !important; color: #000000 !important; border-color: #000000 !important; }
-      .dark .shift-cell-FREI-we { background-color: #f8fafc !important; color: #c2410c !important; border-color: #fb923c !important; }
-      .dark .shift-cell-FREI-wd { background-color: #ffffff !important; color: #64748b !important; border-color: #cbd5e1 !important; }
+      /* Hellere, druckoptimierte Pastellfarben + normale Grund-Schriftstärke */
+      .shift-cell-0112 { background-color: #fef08a !important; color: #000000 !important; border-color: #eab308 !important; font-weight: 400 !important; }
+      .shift-cell-0111 { background-color: #bbf7d0 !important; color: #000000 !important; border-color: #4ade80 !important; font-weight: 400 !important; }
+      .shift-cell-0113 { background-color: #a5f3fc !important; color: #000000 !important; border-color: #22d3ee !important; font-weight: 400 !important; }
+      .shift-cell-0135 { background-color: #fbcfe8 !important; color: #000000 !important; border-color: #f472b6 !important; font-weight: 400 !important; }
+      .shift-cell-URLAUB { background-color: #e9d5ff !important; color: #000000 !important; border-color: #a855f7 !important; font-weight: 400 !important; }
+      .shift-cell-KRANK { background-color: #fecaca !important; color: #000000 !important; border-color: #f87171 !important; font-weight: 400 !important; }
+      .shift-cell-FS { background-color: #ccfbf1 !important; color: #000000 !important; border-color: #2dd4bf !important; font-weight: 400 !important; }
+      .shift-cell-LEHRGANG { background-color: #e2e8f0 !important; color: #000000 !important; border-color: #94a3b8 !important; font-weight: 400 !important; }
+      .shift-cell-FEIERTAG,
+      .dark .shift-cell-FEIERTAG { background-color: #ffffff !important; color: #000000 !important; border-color: #64748b !important; font-weight: 400 !important; }
+      .shift-cell-FREI-we,
+      .dark .shift-cell-FREI-we { background-color: #ffffff !important; color: #9a3412 !important; border-color: #fdba74 !important; font-weight: 400 !important; }
+      .shift-cell-FREI-wd,
+      .dark .shift-cell-FREI-wd { background-color: #ffffff !important; color: #334155 !important; border-color: #cbd5e1 !important; font-weight: 400 !important; }
 
       .print-page-sheet {
         display: flex;
@@ -202,9 +213,9 @@
         margin-bottom: 5px;
         flex-shrink: 0;
       }
-      .print-header-date { font-size: 7.5pt; color: #334155; font-weight: 600; text-align: left; }
-      .print-header-title { font-size: 12pt; font-weight: 900; color: #0f172a; text-align: center; }
-      .print-header-right { font-size: 7.5pt; color: #334155; font-weight: 600; text-align: right; }
+      .print-header-date { font-size: 7.5pt; color: #334155; font-weight: 500; text-align: left; }
+      .print-header-title { font-size: 12pt; font-weight: 700; color: #0f172a; text-align: center; }
+      .print-header-right { font-size: 7.5pt; color: #334155; font-weight: 500; text-align: right; }
 
       .sheet-full-landscape .print-header,
       .sheet-full-portrait .print-header { padding-bottom: 2px; margin-bottom: 3px; }
@@ -219,7 +230,7 @@
         padding-top: 3px;
         margin-top: 5px;
         font-size: 8pt;
-        font-weight: 700;
+        font-weight: 500;
         color: #0f172a;
         flex-shrink: 0;
       }
@@ -266,7 +277,7 @@
       }
       .print-month-title {
         font-size: 7pt;
-        font-weight: 900;
+        font-weight: 700;
         text-transform: uppercase;
         color: #1d4ed8;
         border-bottom: 1px solid #e2e8f0;
@@ -299,8 +310,8 @@
         border: 1px solid #94a3b8;
         border-radius: 3px;
         background: #f8fafc;
-        color: #334155;
-        font-weight: 900;
+        color: #1e293b;
+        font-weight: 600;
         font-size: 5.5pt;
         line-height: 1.05;
         min-height: 0;
@@ -333,17 +344,17 @@
         top: -1px;
         right: 1px;
         font-size: 6.5pt;
-        color: #f59e0b;
-        text-shadow: 0 0 1px #000000;
+        color: #d97706;
+        text-shadow: none;
         line-height: 1;
       }
       .print-roster-grid.full-landscape .print-day-star,
       .print-roster-grid.full-portrait .print-day-star {
         font-size: 5.5pt;
       }
-      .print-day-wd { font-size: 5.5pt; font-weight: 800; }
-      .print-day-dt { font-size: 5.3pt; font-weight: 600; opacity: 0.85; }
-      .print-day-code { font-size: 7.2pt; font-weight: 900; min-height: 9px; }
+      .print-day-wd { font-size: 5.5pt; font-weight: 500; }
+      .print-day-dt { font-size: 5.3pt; font-weight: 400; opacity: 1; }
+      .print-day-code { font-size: 7.2pt; font-weight: 600; min-height: 9px; }
 
       .print-roster-grid.full-landscape .print-day-wd,
       .print-roster-grid.full-portrait .print-day-wd { font-size: 4.6pt; line-height: 1; }
