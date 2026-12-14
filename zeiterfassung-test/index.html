@@ -190,8 +190,8 @@
         page-break-inside: avoid;
         break-inside: avoid;
       }
-      .print-page-sheet.sheet-full-landscape { height: 194mm; }
-      .print-page-sheet.sheet-full-portrait  { height: 281mm; }
+      .print-page-sheet.sheet-full-landscape { height: 188mm; max-height: 188mm; overflow: hidden; }
+      .print-page-sheet.sheet-full-portrait  { height: 274mm; max-height: 274mm; overflow: hidden; }
 
       .print-header {
         display: grid;
@@ -200,10 +200,16 @@
         border-bottom: 1.5px solid #0f172a;
         padding-bottom: 3px;
         margin-bottom: 5px;
+        flex-shrink: 0;
       }
       .print-header-date { font-size: 7.5pt; color: #334155; font-weight: 600; text-align: left; }
       .print-header-title { font-size: 12pt; font-weight: 900; color: #0f172a; text-align: center; }
       .print-header-right { font-size: 7.5pt; color: #334155; font-weight: 600; text-align: right; }
+
+      .sheet-full-landscape .print-header,
+      .sheet-full-portrait .print-header { padding-bottom: 2px; margin-bottom: 3px; }
+      .sheet-full-landscape .print-header-title,
+      .sheet-full-portrait .print-header-title { font-size: 11pt; }
 
       .print-footer {
         display: flex;
@@ -215,12 +221,27 @@
         font-size: 8pt;
         font-weight: 700;
         color: #0f172a;
+        flex-shrink: 0;
       }
+      .sheet-full-landscape .print-footer,
+      .sheet-full-portrait .print-footer { padding-top: 2px; margin-top: 3px; font-size: 7.5pt; }
 
       /* Schichtplan-Raster */
       .print-roster-grid { display: grid; width: 100%; }
-      .print-roster-grid.full-landscape { flex: 1; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 4px 5px; }
-      .print-roster-grid.full-portrait  { flex: 1; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(6, 1fr); gap: 4px 5px; }
+      .print-roster-grid.full-landscape {
+        flex: 1;
+        min-height: 0;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(4, minmax(0, 1fr));
+        gap: 3px 5px;
+      }
+      .print-roster-grid.full-portrait {
+        flex: 1;
+        min-height: 0;
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(6, minmax(0, 1fr));
+        gap: 3px 5px;
+      }
       .print-roster-grid.half-landscape { grid-template-columns: repeat(3, 1fr); gap: 7px; }
       .print-roster-grid.half-portrait  { grid-template-columns: repeat(2, 1fr); gap: 7px; }
 
@@ -237,8 +258,11 @@
       .print-roster-grid.full-landscape .print-month-card,
       .print-roster-grid.full-portrait .print-month-card {
         display: grid;
-        grid-template-rows: auto repeat(5, 1fr);
-        gap: 2px;
+        grid-template-rows: auto repeat(5, minmax(0, 1fr));
+        gap: 1.5px;
+        padding: 2px;
+        min-height: 0;
+        overflow: hidden;
       }
       .print-month-title {
         font-size: 7pt;
@@ -249,11 +273,23 @@
         padding-bottom: 1.5px;
         margin-bottom: 0;
       }
+      .print-roster-grid.full-landscape .print-month-title,
+      .print-roster-grid.full-portrait .print-month-title {
+        font-size: 6pt;
+        line-height: 1.05;
+        padding-bottom: 1px;
+      }
       .print-kw-row {
         display: grid;
         grid-template-columns: 22px repeat(7, 1fr);
         gap: 2px;
         align-items: stretch;
+        min-height: 0;
+      }
+      .print-roster-grid.full-landscape .print-kw-row,
+      .print-roster-grid.full-portrait .print-kw-row {
+        grid-template-columns: 19px repeat(7, 1fr);
+        gap: 1.5px;
       }
       .print-kw-cell {
         display: flex;
@@ -267,6 +303,12 @@
         font-weight: 900;
         font-size: 5.5pt;
         line-height: 1.05;
+        min-height: 0;
+      }
+      .print-roster-grid.full-landscape .print-kw-cell,
+      .print-roster-grid.full-portrait .print-kw-cell {
+        font-size: 4.8pt;
+        line-height: 1;
       }
       .print-day-cell {
         position: relative;
@@ -278,6 +320,13 @@
         border-radius: 3px;
         padding: 1px 0;
         line-height: 1.05;
+        min-height: 0;
+      }
+      .print-roster-grid.full-landscape .print-day-cell,
+      .print-roster-grid.full-portrait .print-day-cell {
+        padding: 0;
+        line-height: 0.98;
+        overflow: hidden;
       }
       .print-day-star {
         position: absolute;
@@ -288,9 +337,20 @@
         text-shadow: 0 0 1px #000000;
         line-height: 1;
       }
+      .print-roster-grid.full-landscape .print-day-star,
+      .print-roster-grid.full-portrait .print-day-star {
+        font-size: 5.5pt;
+      }
       .print-day-wd { font-size: 5.5pt; font-weight: 800; }
       .print-day-dt { font-size: 5.3pt; font-weight: 600; opacity: 0.85; }
       .print-day-code { font-size: 7.2pt; font-weight: 900; min-height: 9px; }
+
+      .print-roster-grid.full-landscape .print-day-wd,
+      .print-roster-grid.full-portrait .print-day-wd { font-size: 4.6pt; line-height: 1; }
+      .print-roster-grid.full-landscape .print-day-dt,
+      .print-roster-grid.full-portrait .print-day-dt { font-size: 4.4pt; line-height: 1; }
+      .print-roster-grid.full-landscape .print-day-code,
+      .print-roster-grid.full-portrait .print-day-code { font-size: 6.2pt; line-height: 1; min-height: 0; }
 
       /* Größere Darstellung bei Halbjahres-Druck */
       .print-roster-grid.half-landscape .print-month-card,
