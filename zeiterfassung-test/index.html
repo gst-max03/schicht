@@ -144,9 +144,224 @@
     .dark .current-day-strong {
       box-shadow: 0 0 0 3px #ffffff !important;
     }
+
+    /* ========================================================= */
+    /* DRUCK-LAYOUT (DIN A4)                                     */
+    /* ========================================================= */
+    @media screen {
+      #print-root { display: none !important; }
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+      }
+      body > *:not(#print-root) {
+        display: none !important;
+      }
+      #print-root {
+        display: block !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      /* Dark-Mode Farben beim Drucken auf Hell zwingen */
+      .dark .shift-cell-FEIERTAG { background-color: #ffffff !important; color: #000000 !important; border-color: #000000 !important; }
+      .dark .shift-cell-FREI-we { background-color: #f8fafc !important; color: #c2410c !important; border-color: #fb923c !important; }
+      .dark .shift-cell-FREI-wd { background-color: #ffffff !important; color: #64748b !important; border-color: #cbd5e1 !important; }
+
+      .print-page-sheet {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 100%;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .print-header {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: baseline;
+        border-bottom: 1.5px solid #0f172a;
+        padding-bottom: 3px;
+        margin-bottom: 5px;
+      }
+      .print-header-date { font-size: 7.5pt; color: #334155; font-weight: 600; text-align: left; }
+      .print-header-title { font-size: 12pt; font-weight: 900; color: #0f172a; text-align: center; }
+      .print-header-right { font-size: 7.5pt; color: #334155; font-weight: 600; text-align: right; }
+
+      .print-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #94a3b8;
+        padding-top: 3px;
+        margin-top: 5px;
+        font-size: 8pt;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      /* Schichtplan-Raster */
+      .print-roster-grid { display: grid; width: 100%; }
+      .print-roster-grid.full-landscape { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+      .print-roster-grid.full-portrait  { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+      .print-roster-grid.half-landscape { grid-template-columns: repeat(3, 1fr); gap: 7px; }
+      .print-roster-grid.half-portrait  { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+
+      .print-month-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        padding: 2.5px;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5px;
+        break-inside: avoid;
+      }
+      .print-month-title {
+        font-size: 6.5pt;
+        font-weight: 900;
+        text-transform: uppercase;
+        color: #1d4ed8;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 1px;
+        margin-bottom: 1px;
+      }
+      .print-kw-row {
+        display: grid;
+        grid-template-columns: 18px repeat(7, 1fr);
+        gap: 1.5px;
+        align-items: stretch;
+      }
+      .print-kw-cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #94a3b8;
+        border-radius: 3px;
+        background: #f8fafc;
+        color: #334155;
+        font-weight: 900;
+        font-size: 4.5pt;
+        line-height: 1.05;
+      }
+      .print-day-cell {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #cbd5e1;
+        border-radius: 3px;
+        padding: 1px 0;
+        line-height: 1.05;
+      }
+      .print-day-star {
+        position: absolute;
+        top: -1px;
+        right: 1px;
+        font-size: 5.5pt;
+        color: #f59e0b;
+        text-shadow: 0 0 1px #000000;
+        line-height: 1;
+      }
+      .print-day-wd { font-size: 4.5pt; font-weight: 800; }
+      .print-day-dt { font-size: 4.5pt; font-weight: 600; opacity: 0.85; }
+      .print-day-code { font-size: 6pt; font-weight: 900; min-height: 7px; }
+
+      /* Größere Darstellung bei Halbjahres-Druck */
+      .print-roster-grid.half-landscape .print-month-card,
+      .print-roster-grid.half-portrait .print-month-card { padding: 4px; gap: 2.5px; }
+      .print-roster-grid.half-landscape .print-month-title,
+      .print-roster-grid.half-portrait .print-month-title { font-size: 8.5pt; padding-bottom: 2px; }
+      .print-roster-grid.half-landscape .print-kw-row,
+      .print-roster-grid.half-portrait .print-kw-row { grid-template-columns: 24px repeat(7, 1fr); gap: 2.5px; }
+      .print-roster-grid.half-landscape .print-kw-cell,
+      .print-roster-grid.half-portrait .print-kw-cell { font-size: 6pt; }
+      .print-roster-grid.half-landscape .print-day-cell,
+      .print-roster-grid.half-portrait .print-day-cell { padding: 2.5px 0; }
+      .print-roster-grid.half-landscape .print-day-wd,
+      .print-roster-grid.half-portrait .print-day-wd { font-size: 6pt; }
+      .print-roster-grid.half-landscape .print-day-dt,
+      .print-roster-grid.half-portrait .print-day-dt { font-size: 5.8pt; }
+      .print-roster-grid.half-landscape .print-day-code,
+      .print-roster-grid.half-portrait .print-day-code { font-size: 8pt; min-height: 10px; }
+      .print-roster-grid.half-landscape .print-day-star,
+      .print-roster-grid.half-portrait .print-day-star { font-size: 7.5pt; }
+
+      /* Stunden-Ausdruck (Monat & Jahr) */
+      .print-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+      .print-summary-box {
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        padding: 4px 6px;
+        background: #f8fafc;
+      }
+      .print-summary-label { font-size: 6.5pt; font-weight: 800; text-transform: uppercase; color: #64748b; }
+      .print-summary-val { font-size: 9.5pt; font-weight: 900; color: #0f172a; margin-top: 1px; }
+      .print-summary-sub { font-size: 6.5pt; color: #475569; margin-top: 1px; }
+
+      .print-hours-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 7.5pt;
+      }
+      .print-hours-table th,
+      .print-hours-table td {
+        border: 1px solid #cbd5e1;
+        padding: 2px 4px;
+        vertical-align: middle;
+      }
+      .print-hours-table thead th {
+        background: #f1f5f9;
+        font-weight: 800;
+        text-transform: uppercase;
+        font-size: 6.8pt;
+        color: #334155;
+      }
+      .print-hours-table tfoot td {
+        background: #f1f5f9;
+        font-weight: 900;
+        border-top: 1.5px solid #334155;
+      }
+      .print-hours-table.year-table { font-size: 8.5pt; }
+      .print-hours-table.year-table th,
+      .print-hours-table.year-table td { padding: 5px 5px; }
+
+      .print-badge {
+        display: inline-block;
+        padding: 0.5px 4px;
+        border-radius: 3px;
+        border: 1px solid #94a3b8;
+        font-weight: 900;
+        font-size: 6.8pt;
+      }
+    }
   </style>
+  <style id="dynamic-print-page-style"></style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Druck-Container (nur beim Drucken sichtbar) -->
+  <div id="print-root"></div>
 
   <!-- NEU: Update Banner -->
   <div id="update-banner" class="fixed bottom-6 left-1/2 -translate-x-1/2 w-11/12 max-w-sm bg-blue-600 text-white p-3.5 rounded-2xl shadow-2xl z-[100] hidden flex-col items-center gap-2 border-2 border-blue-400">
@@ -295,7 +510,7 @@
     </section>
     
     <div class="text-center mt-1 text-[10px] text-slate-400 dark:text-slate-600 font-bold tracking-widest">
-      v068
+      v069
     </div>
   </main>
 
@@ -508,9 +723,9 @@
     </div>
   </div>
 
-  <!-- MODAL: Einstellungen -->
-  <div id="modal-settings" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col gap-4">
+  <!-- MODAL: Einstellungen (Hauptmenü) -->
+  <div id="modal-settings" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col gap-3.5 my-auto">
       <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-2">
         <h3 class="text-base font-extrabold">⚙️ Einstellungen</h3>
         <button type="button" id="btn-close-settings" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2">✕</button>
@@ -526,6 +741,21 @@
           </div>
         </div>
 
+        <!-- NEU: Name & Personalnummer -->
+        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+          <div class="text-[11px] font-extrabold uppercase text-slate-500 mb-2">Persönliche Daten</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="setting-user-name" class="text-[10px] font-bold text-slate-500 block mb-1">Name</label>
+              <input type="text" id="setting-user-name" placeholder="Max Mustermann" class="w-full p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold text-xs">
+            </div>
+            <div>
+              <label for="setting-user-persnr" class="text-[10px] font-bold text-slate-500 block mb-1">Personalnummer</label>
+              <input type="text" id="setting-user-persnr" placeholder="z.B. 12345" class="w-full p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold text-xs">
+            </div>
+          </div>
+        </div>
+
         <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
           <div class="text-[11px] font-extrabold uppercase text-slate-500 mb-2">Daten & Backup</div>
           <div class="flex gap-2">
@@ -534,37 +764,139 @@
           </div>
         </div>
 
+        <!-- NEU: Eigener Button für Verhalten -->
         <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
           <div class="text-[11px] font-extrabold uppercase text-slate-500 mb-2">Verhalten</div>
-          <div class="flex flex-col gap-3">
-            <label class="flex items-start gap-3 cursor-pointer">
-              <input type="checkbox" id="setting-night-sunday" class="w-5 h-5 mt-0.5 accent-blue-600">
-              <div>
-                <span class="font-bold text-sm block">Nachtschicht beginnt am Sonntag</span>
-                <span class="text-xs text-slate-500 block leading-snug">Ein Klick auf "KW" füllt bei Nachtschicht (N) den Sonntag der Vorwoche sowie Mo. bis Do. der aktuellen Woche.</span>
-              </div>
-            </label>
-            <label class="flex items-start gap-3 cursor-pointer">
-              <input type="checkbox" id="setting-hide-patterns" class="w-5 h-5 mt-0.5 accent-blue-600">
-              <div>
-                <span class="font-bold text-sm block">Schicht-Kombis ausblenden</span>
-                <span class="text-xs text-slate-500 block leading-snug">Versteckt die Kombi-Buttons (z.B. FF-SSS) im Schichtplan.</span>
-              </div>
-            </label>
-            <label class="flex items-start gap-3 cursor-pointer">
-              <input type="checkbox" id="setting-roster-only" class="w-5 h-5 mt-0.5 accent-blue-600">
-              <div>
-                <span class="font-bold text-sm block">Nur Schichtplan anzeigen</span>
-                <span class="text-xs text-slate-500 block leading-snug">Blendet alles andere (Stempeluhr, Übersicht) aus.</span>
-              </div>
-            </label>
+          <button type="button" id="btn-open-behavior-modal" class="w-full py-2.5 bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-xs font-bold active:scale-95 transition shadow-sm flex items-center justify-center gap-1.5">
+            <span>🎛️</span>
+            <span>Verhalten anpassen</span>
+          </button>
+        </div>
+
+        <!-- NEU: Eigener Button für Drucken unter Verhalten -->
+        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+          <div class="text-[11px] font-extrabold uppercase text-slate-500 mb-2">Drucken</div>
+          <button type="button" id="btn-open-print-modal" class="w-full py-2.5 bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 rounded-lg text-xs font-bold active:scale-95 transition shadow-sm flex items-center justify-center gap-1.5">
+            <span>🖨️</span>
+            <span>Schichtplan & Stunden drucken</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" id="btn-save-settings" class="py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm shadow-md active:scale-95 transition mt-1">
+        Speichern & Schließen
+      </button>
+    </div>
+  </div>
+
+  <!-- NEU: MODAL Verhalten (Untermenü von Einstellungen) -->
+  <div id="modal-behavior" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col gap-4 my-auto">
+      <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-2">
+        <h3 class="text-base font-extrabold">🎛️ Verhalten</h3>
+        <button type="button" id="btn-close-behavior" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col gap-3">
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" id="setting-night-sunday" class="w-5 h-5 mt-0.5 accent-blue-600">
+          <div>
+            <span class="font-bold text-sm block">Nachtschicht beginnt am Sonntag</span>
+            <span class="text-xs text-slate-500 block leading-snug">Ein Klick auf "KW" füllt bei Nachtschicht (N) den Sonntag der Vorwoche sowie Mo. bis Do. der aktuellen Woche.</span>
+          </div>
+        </label>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" id="setting-hide-patterns" class="w-5 h-5 mt-0.5 accent-blue-600">
+          <div>
+            <span class="font-bold text-sm block">Schicht-Kombis ausblenden</span>
+            <span class="text-xs text-slate-500 block leading-snug">Versteckt die Kombi-Buttons (z.B. FF-SSS) im Schichtplan.</span>
+          </div>
+        </label>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" id="setting-roster-only" class="w-5 h-5 mt-0.5 accent-blue-600">
+          <div>
+            <span class="font-bold text-sm block">Nur Schichtplan anzeigen</span>
+            <span class="text-xs text-slate-500 block leading-snug">Blendet alles andere (Stempeluhr, Übersicht) aus.</span>
+          </div>
+        </label>
+      </div>
+
+      <button type="button" id="btn-save-behavior" class="py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm shadow-md active:scale-95 transition">
+        Speichern & Zurück
+      </button>
+    </div>
+  </div>
+
+  <!-- NEU: MODAL Drucken (Untermenü von Einstellungen) -->
+  <div id="modal-print" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col gap-4 my-auto">
+      <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-2">
+        <h3 class="text-base font-extrabold">🖨️ Drucken (DIN A4)</h3>
+        <button type="button" id="btn-close-print" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2">✕</button>
+      </div>
+
+      <!-- Bereich 1: Schichtplan drucken -->
+      <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col gap-2.5">
+        <div class="text-[11px] font-extrabold uppercase text-blue-600 dark:text-blue-400">1. Schichtplanübersicht (1 Seite DIN A4)</div>
+        
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="print-roster-year" class="text-[10px] font-bold text-slate-500 block mb-1">Jahr</label>
+            <select id="print-roster-year" class="w-full p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-bold text-xs"></select>
+          </div>
+          <div>
+            <label for="print-roster-orientation" class="text-[10px] font-bold text-slate-500 block mb-1">Format</label>
+            <select id="print-roster-orientation" class="w-full p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-bold text-xs">
+              <option value="landscape">Querformat</option>
+              <option value="portrait">Hochformat</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="print-roster-range" class="text-[10px] font-bold text-slate-500 block mb-1">Zeitraum</label>
+          <select id="print-roster-range" class="w-full p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-bold text-xs">
+            <option value="full">Ganzes Jahr (Jan – Dez)</option>
+            <option value="h1">1. Jahreshälfte (Jan – Jun)</option>
+            <option value="h2">2. Jahreshälfte (Jul – Dez)</option>
+          </select>
+        </div>
+
+        <button type="button" id="btn-print-roster" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow-sm active:scale-95 transition">
+          🖨️ Schichtplan drucken
+        </button>
+      </div>
+
+      <!-- Bereich 2: Stunden drucken -->
+      <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col gap-3">
+        <div class="text-[11px] font-extrabold uppercase text-emerald-600 dark:text-emerald-400">2. Stunden-Ausdruck (1 Seite DIN A4)</div>
+
+        <!-- Monat -->
+        <div class="flex flex-col gap-1.5">
+          <div class="text-[10px] font-extrabold text-slate-500 uppercase">Monatsübersicht</div>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="print-hours-month" class="col-span-2 p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-bold text-xs"></select>
+            <select id="print-hours-month-year" class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-bold text-xs"></select>
+          </div>
+          <button type="button" id="btn-print-hours-month" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-sm active:scale-95 transition">
+            🖨️ Monat drucken
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 dark:border-slate-700 pt-2.5 flex flex-col gap-1.5">
+          <div class="text-[10px] font-extrabold text-slate-500 uppercase">Jahreszusammenfassung</div>
+          <div class="grid grid-cols-3 gap-2 items-center">
+            <select id="print-hours-year" class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-bold text-xs"></select>
+            <button type="button" id="btn-print-hours-year" class="col-span-2 py-2.5 bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-bold rounded-xl text-xs shadow-sm active:scale-95 transition">
+              🖨️ Ganzes Jahr drucken
+            </button>
           </div>
         </div>
       </div>
 
-      <button type="button" id="btn-save-settings" class="py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm shadow-md active:scale-95 transition mt-2">
-        Speichern & Schließen
-      </button>
+      <div class="text-[10px] text-slate-500 dark:text-slate-400 text-center leading-snug">
+        Tipp: Im Druckdialog ggf. „Hintergrundgrafiken“ aktivieren, damit alle Schichtfarben gedruckt werden.
+      </div>
     </div>
   </div>
 
@@ -921,15 +1253,17 @@
     let metaDB    = loadJSON(STORAGE_KEYS.META, {
       theme: 'system', nightShiftSunday: false, capEarlyShift: true, kostenstelle: 'Meine Kostenstelle',
       driveAuto: false, driveUrl: '', vacationBase: { '2026': 30, '2027': 30 }, vacationSonder: { '2026': 0, '2027': 0 }, months: {},
-      rosterOnly: false, hidePatterns: false
+      rosterOnly: false, hidePatterns: false, userName: '', userPersNr: ''
     });
 
     if (metaDB.sonderurlaub && !metaDB.vacationSonder) {
       metaDB.vacationSonder = {};
       for (const y in metaDB.sonderurlaub) { metaDB.vacationSonder[y] = metaDB.sonderurlaub[y] ? 1 : 0; }
     }
-    if(metaDB.capEarlyShift === undefined) metaDB.capEarlyShift = true;
-    if(!metaDB.kostenstelle) metaDB.kostenstelle = 'Meine Kostenstelle';
+    if (metaDB.capEarlyShift === undefined) metaDB.capEarlyShift = true;
+    if (!metaDB.kostenstelle) metaDB.kostenstelle = 'Meine Kostenstelle';
+    if (metaDB.userName === undefined) metaDB.userName = '';
+    if (metaDB.userPersNr === undefined) metaDB.userPersNr = '';
 
     const WD_NAMES = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
     const MONTH_NAMES = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -947,6 +1281,7 @@
     function parseISODate(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
     function formatDE(iso) { const d = parseISODate(iso); return `${WD_NAMES[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; }
     function formatShortDE(iso) { const d = parseISODate(iso); const todayIso = toISODate(new Date()); return `${iso === todayIso ? 'Heute • ' : ''}${WD_NAMES[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`; }
+    function formatDateOnlyDE(d) { return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; }
     function fmtDec(num, forceSign = false) { 
       if (num === null || num === undefined || isNaN(num)) return '0,00'; 
       let res = (Math.round(num * 100) / 100).toFixed(2).replace('.', ','); 
@@ -1741,7 +2076,7 @@
       while (true) {
         const weekDays = []; for (let i = 0; i < 7; i++) weekDays.push(new Date(d.getFullYear(), d.getMonth(), d.getDate() + i));
         const thursday = weekDays[3]; weeks.push({ kw: getISOWeek(thursday), month: thursday.getMonth(), thursdayYear: thursday.getFullYear(), days: weekDays });
-        d.setDate(d.getDate() + 7); if (d.getFullYear() > year && getISOWeek(d) === 1) break; if (weeks.length > 54) break;
+        d.setDate(d.getDate() + 7); if (d.getFullYear() > year) break; if (weeks.length > 54) break;
       }
       return weeks;
     }
@@ -1815,7 +2150,7 @@
 
         const isCurrentWeek = w.days.some(dayObj => toISODate(dayObj) === todayIso);
         const kwBlock = document.createElement('div'); if (isCurrentWeek) kwBlock.id = 'roster-current-kw';
-        kwBlock.className = `p-1.5 rounded-xl border transition ${isCurrentWeek ? 'bg-slate-50/70 dark:bg-slate-800/40 border-2 border-black dark:border-black' : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800'}`;
+        kwBlock.className = `p-1.5 rounded-xl border transition ${isCurrentWeek ? 'bg-slate-50/70 dark:bg-slate-800/40 border-2 border-black dark:border-white' : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800'}`;
 
         const rowGrid = document.createElement('div'); rowGrid.className = 'grid grid-cols-8 gap-1 items-stretch';
         const kwBtn = document.createElement('button'); kwBtn.type = 'button';
@@ -2147,11 +2482,11 @@
     let overviewYear = new Date().getFullYear();
     let overviewMonth = new Date().getMonth();
     
-    function getFsPrevValueForMonth(year, monthIndex) {
+    function getFsPrevValueForMonth(year, monthIndex, ignoreCurrentManual = false) {
       const ymKey = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
       if (!metaDB.months) metaDB.months = {};
       
-      if (metaDB.months[ymKey] && metaDB.months[ymKey].isManuallySet) {
+      if (!ignoreCurrentManual && metaDB.months[ymKey] && metaDB.months[ymKey].isManuallySet) {
         return metaDB.months[ymKey].prevFS;
       }
       
@@ -2374,7 +2709,7 @@
           const iso = toISODate(new Date(overviewYear, m, d));
           const entry = entriesDB[iso];
           const planned = rosterDB[iso];
-          const shift = entry ? (entry.tazp || entry.shift) : planned;
+          const shift = entry ? (entry.shift || entry.tazp) : planned;
           
           if (shift === '0112') counts.F++;
           else if (shift === '0111') counts.S++;
@@ -2499,11 +2834,451 @@
       const baseVac = (metaDB.vacationBase && metaDB.vacationBase[yearStr] !== undefined) ? metaDB.vacationBase[yearStr] : DEFAULT_VACATION_DAYS;
       const sonderU = (metaDB.vacationSonder && metaDB.vacationSonder[yearStr] !== undefined) ? metaDB.vacationSonder[yearStr] : 0;
       
-      document.getElementById('vac-input-current').value = baseVac - taken;
+      document.getElementById('vac-input-current').value = baseVac;
       document.getElementById('vac-input-sonder').value = sonderU;
+      document.getElementById('vac-modal-taken-hint').textContent = `Trage den generellen Basis-Anspruch für ${yearStr} ein. Aktuell sind ${taken} „U“-Tage gebucht (Rest: ${String(baseVac - taken).replace('.', ',')} Tg.).`;
       
       document.getElementById('modal-fs').classList.remove('hidden');
       if (focusVacation) setTimeout(() => document.getElementById('vac-input-current').focus(), 50);
+    }
+
+    /********************************************************************
+     * DRUCK-LOGIK (Schichtplan A4 & Stunden Monat / Jahr)
+     ********************************************************************/
+    function populatePrintSelectors() {
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonth = now.getMonth();
+
+      const yearSelectIds = ['print-roster-year', 'print-hours-month-year', 'print-hours-year'];
+      yearSelectIds.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = '';
+        for (let y = curYear - 2; y <= curYear + 5; y++) {
+          const opt = document.createElement('option');
+          opt.value = String(y);
+          opt.textContent = String(y);
+          sel.appendChild(opt);
+        }
+        sel.value = (id === 'print-roster-year') ? String(rosterYear || curYear) : String(curYear);
+      });
+
+      const monthSel = document.getElementById('print-hours-month');
+      if (monthSel) {
+        monthSel.innerHTML = '';
+        MONTH_NAMES.forEach((mName, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = mName;
+          monthSel.appendChild(opt);
+        });
+        monthSel.value = String(curMonth);
+      }
+    }
+
+    function executePrintWithPageStyle(orientation, htmlContent, marginMm = 6) {
+      const pageStyleEl = document.getElementById('dynamic-print-page-style');
+      pageStyleEl.textContent = `@page { size: A4 ${orientation}; margin: ${marginMm}mm; }`;
+      const printRoot = document.getElementById('print-root');
+      printRoot.innerHTML = htmlContent;
+      setTimeout(() => {
+        window.print();
+      }, 60);
+    }
+
+    function printRosterA4() {
+      const year = parseInt(document.getElementById('print-roster-year').value, 10) || new Date().getFullYear();
+      const range = document.getElementById('print-roster-range').value || 'full';
+      const orientation = document.getElementById('print-roster-orientation').value || 'landscape';
+
+      const allWeeks = generateWeeksForYear(year);
+      const monthsMap = Array.from({ length: 12 }, () => []);
+      allWeeks.forEach(w => {
+        const displayMonth = w.thursdayYear < year ? 0 : (w.thursdayYear > year ? 11 : w.month);
+        monthsMap[displayMonth].push(w);
+      });
+
+      let startMonth = 0, endMonth = 11;
+      let rangeSuffix = '';
+      let gridModeClass = orientation === 'portrait' ? 'full-portrait' : 'full-landscape';
+
+      if (range === 'h1') {
+        startMonth = 0; endMonth = 5;
+        rangeSuffix = ' – 1. Jahreshälfte';
+        gridModeClass = orientation === 'portrait' ? 'half-portrait' : 'half-landscape';
+      } else if (range === 'h2') {
+        startMonth = 6; endMonth = 11;
+        rangeSuffix = ' – 2. Jahreshälfte';
+        gridModeClass = orientation === 'portrait' ? 'half-portrait' : 'half-landscape';
+      }
+
+      let monthsHtml = '';
+      for (let m = startMonth; m <= endMonth; m++) {
+        let rowsHtml = '';
+        monthsMap[m].forEach(w => {
+          let cellsHtml = `<div class="print-kw-cell"><span>KW</span><span>${w.kw}</span></div>`;
+          w.days.forEach((dayObj, idx) => {
+            const iso = toISODate(dayObj);
+            const isWeekend = (idx >= 5);
+            const hol = isHoliday(iso);
+            const code = rosterDB[iso] || '';
+            const cellCls = getShiftCellClass(code, isWeekend);
+            const starHtml = hol ? `<span class="print-day-star">★</span>` : '';
+            const letter = getShiftShortLetter(code) || (hol ? 'Ft' : '');
+
+            cellsHtml += `
+              <div class="print-day-cell ${cellCls}">
+                ${starHtml}
+                <div class="print-day-wd">${WD_NAMES[dayObj.getDay()]}</div>
+                <div class="print-day-dt">${String(dayObj.getDate()).padStart(2, '0')}.${String(dayObj.getMonth() + 1).padStart(2, '0')}</div>
+                <div class="print-day-code">${letter}</div>
+              </div>
+            `;
+          });
+          rowsHtml += `<div class="print-kw-row">${cellsHtml}</div>`;
+        });
+
+        monthsHtml += `
+          <div class="print-month-card">
+            <div class="print-month-title">${MONTH_NAMES[m]} ${year}</div>
+            ${rowsHtml}
+          </div>
+        `;
+      }
+
+      const printDateStr = formatDateOnlyDE(new Date());
+      const uName = escapeHTML(metaDB.userName || '');
+      const uPers = escapeHTML(metaDB.userPersNr || '');
+
+      const html = `
+        <div class="print-page-sheet">
+          <div class="print-header">
+            <div class="print-header-date">Druckdatum: ${printDateStr}</div>
+            <div class="print-header-title">Schichtplanübersicht ${year}${rangeSuffix}</div>
+            <div class="print-header-right"></div>
+          </div>
+          <div class="print-roster-grid ${gridModeClass}">
+            ${monthsHtml}
+          </div>
+          <div class="print-footer">
+            <div>Name: ${uName || '—'}</div>
+            <div>Personalnummer: ${uPers || '—'}</div>
+          </div>
+        </div>
+      `;
+
+      executePrintWithPageStyle(orientation, html, 6);
+    }
+
+    function printMonthHoursA4() {
+      const month = parseInt(document.getElementById('print-hours-month').value, 10);
+      const year = parseInt(document.getElementById('print-hours-month-year').value, 10) || new Date().getFullYear();
+      const ymKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let sumIst = 0, sumVerr = 0, sumSoll = 0, sumMehr = 0, sumFsUsed = 0;
+      let sumWorkedIst = 0, sumWorkedVerr = 0;
+      let unpaidChildDays = 0;
+      let rowsHtml = '';
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(year, month, d);
+        const iso = toISODate(dateObj);
+        const entry = entriesDB[iso];
+        const calc = calculateDay(iso, entry);
+        const hol = isHoliday(iso);
+
+        if (entry && entry.unpaidChild) unpaidChildDays++;
+        sumIst += calc.ist; sumVerr += calc.verr; sumSoll += calc.soll; sumMehr += calc.mehr; sumFsUsed += (calc.fsUsed || 0);
+        if (calc.isWorked) { sumWorkedIst += calc.ist; sumWorkedVerr += calc.verr; }
+
+        const isWe = (dateObj.getDay() === 0 || dateObj.getDay() === 6);
+        const planned = rosterDB[iso];
+        const displayShiftCode = entry ? (entry.shift || calc.tazp) : (planned || 'FREI');
+
+        let badgeText = displayShiftCode;
+        let styleCode = displayShiftCode;
+        if (entry && entry.unpaidChild) { badgeText = 'Ki.kr'; styleCode = 'KRANK'; }
+        else if (badgeText === 'KRANK') { badgeText = 'Krank'; styleCode = 'KRANK'; }
+        else if (badgeText === 'URLAUB' || badgeText === '0109') { badgeText = 'Urlaub'; styleCode = 'URLAUB'; }
+        else if (badgeText === 'FEIERTAG' || badgeText === 'Ft.bzh') { badgeText = 'Ft.bzh'; styleCode = 'FEIERTAG'; }
+        else if (badgeText === 'FS') { badgeText = 'FS'; styleCode = 'FS'; }
+        else if (badgeText === 'LEHRGANG') { badgeText = 'LG'; styleCode = 'LEHRGANG'; }
+
+        const badgeCls = getShiftCellClass(styleCode, false);
+        const starIcon = hol ? ' ★' : '';
+        const timeLines = getBookedTimeLines(entry);
+        let timeStr = timeLines.length > 0 ? timeLines.join(' / ') : (entry && entry.paidDoctor ? 'Arzt (8,00h)' : '--');
+        if (entry && entry.paidDoctor && timeLines.length > 0) timeStr += ' (Arzt 8h)';
+        const mehrStr = calc.mehr > 0 ? '+' + fmtDec(calc.mehr) : (calc.mehr < 0 ? fmtDec(calc.mehr) : '');
+        const noteStr = entry && entry.note ? escapeHTML(entry.note) : (hol ? escapeHTML(hol) : '');
+
+        rowsHtml += `
+          <tr style="${isWe ? 'background-color:#f8fafc;' : ''}">
+            <td style="font-weight:700; white-space:nowrap;">${WD_NAMES[dateObj.getDay()]} ${String(d).padStart(2, '0')}.${String(month + 1).padStart(2, '0')}.${starIcon}</td>
+            <td style="text-align:center;"><span class="print-badge ${badgeCls}">${badgeText}</span></td>
+            <td style="font-family:monospace;">${timeStr}</td>
+            <td style="text-align:right; font-family:monospace;">${calc.ist > 0 ? fmtDec(calc.ist) : ''}</td>
+            <td style="text-align:right; font-family:monospace; font-weight:700;">${calc.verr > 0 ? fmtDec(calc.verr) : ''}</td>
+            <td style="text-align:right; font-family:monospace;">${calc.soll > 0 ? fmtDec(calc.soll) : ''}</td>
+            <td style="text-align:right; font-family:monospace; font-weight:700;">${mehrStr}</td>
+            <td style="font-size:6.5pt; color:#475569;">${noteStr}</td>
+          </tr>
+        `;
+      }
+
+      const effectiveBaseline = PAYOUT_BASELINE_HOURS - (unpaidChildDays * 5.0);
+      const fsAufbau = (sumVerr > 0) ? Math.round((sumVerr - effectiveBaseline) * 100) / 100 : 0;
+      const calculatedPrevFS = getFsPrevValueForMonth(year, month);
+      const mMeta = (metaDB.months && metaDB.months[ymKey]) || { payout: 0, corr: 0 };
+      const fsCurrent = Math.round((calculatedPrevFS + fsAufbau - sumFsUsed - (mMeta.payout || 0) + (mMeta.corr || 0)) * 100) / 100;
+
+      const yearStr = String(year);
+      const vacationTaken = getVacationTakenInYear(yearStr);
+      const baseVac = (metaDB.vacationBase && metaDB.vacationBase[yearStr] !== undefined) ? metaDB.vacationBase[yearStr] : DEFAULT_VACATION_DAYS;
+      const sonderU = metaDB.vacationSonder && metaDB.vacationSonder[yearStr] ? parseFloat(metaDB.vacationSonder[yearStr]) : 0;
+      const remVac = baseVac - vacationTaken;
+
+      const printDateStr = formatDateOnlyDE(new Date());
+      const uName = escapeHTML(metaDB.userName || '');
+      const uPers = escapeHTML(metaDB.userPersNr || '');
+      const kst = escapeHTML(metaDB.kostenstelle || '');
+
+      const html = `
+        <div class="print-page-sheet">
+          <div>
+            <div class="print-header">
+              <div class="print-header-date">Druckdatum: ${printDateStr}</div>
+              <div class="print-header-title">Stundenübersicht ${MONTH_NAMES[month]} ${year}</div>
+              <div class="print-header-right">${kst}</div>
+            </div>
+
+            <div class="print-summary-grid">
+              <div class="print-summary-box">
+                <div class="print-summary-label">VERR (165h Basis)</div>
+                <div class="print-summary-val">${fmtDec(sumVerr)} h</div>
+                <div class="print-summary-sub">FS-Aufbau: ${fmtDec(fsAufbau, true)} h</div>
+              </div>
+              <div class="print-summary-box">
+                <div class="print-summary-label">FS-Konto</div>
+                <div class="print-summary-val">${fmtDec(fsCurrent)} h</div>
+                <div class="print-summary-sub">Vorm.: ${fmtDec(calculatedPrevFS)}h | Ausz.: ${fmtDec(mMeta.payout || 0)}h</div>
+              </div>
+              <div class="print-summary-box">
+                <div class="print-summary-label">Mehrarbeit</div>
+                <div class="print-summary-val">${fmtDec(sumMehr, true)} h</div>
+                <div class="print-summary-sub">Reine AZ: ${fmtDec(sumWorkedVerr)} h</div>
+              </div>
+              <div class="print-summary-box">
+                <div class="print-summary-label">Resturlaub ${year}</div>
+                <div class="print-summary-val">${String(remVac).replace('.', ',')} Tg.${sonderU > 0 ? ' (+' + String(sonderU).replace('.', ',') + ')' : ''}</div>
+                <div class="print-summary-sub">Genommen: ${vacationTaken} Tg.</div>
+              </div>
+            </div>
+
+            <table class="print-hours-table">
+              <thead>
+                <tr>
+                  <th style="width:13%; text-align:left;">Tag</th>
+                  <th style="width:10%; text-align:center;">Schicht</th>
+                  <th style="width:23%; text-align:left;">Kommt – Geht</th>
+                  <th style="width:9%; text-align:right;">IST</th>
+                  <th style="width:9%; text-align:right;">VERR</th>
+                  <th style="width:9%; text-align:right;">SOLL</th>
+                  <th style="width:9%; text-align:right;">Mehr</th>
+                  <th style="width:18%; text-align:left;">Hinweis</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3">Summe ${MONTH_NAMES[month]} ${year} (165h Basis)</td>
+                  <td style="text-align:right; font-family:monospace;">${fmtDec(sumIst)}</td>
+                  <td style="text-align:right; font-family:monospace;">${fmtDec(sumVerr)}</td>
+                  <td style="text-align:right; font-family:monospace;">${fmtDec(sumSoll)}</td>
+                  <td style="text-align:right; font-family:monospace;">${fmtDec(sumMehr, true)}</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td colspan="3" style="font-weight:600; color:#475569;">Reine Arbeitszeit (F/S/N/Z/LG)</td>
+                  <td style="text-align:right; font-family:monospace; font-weight:600;">${fmtDec(sumWorkedIst)}</td>
+                  <td style="text-align:right; font-family:monospace; font-weight:600;">${fmtDec(sumWorkedVerr)}</td>
+                  <td colspan="3"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="print-footer">
+            <div>Name: ${uName || '—'}</div>
+            <div>Personalnummer: ${uPers || '—'}</div>
+          </div>
+        </div>
+      `;
+
+      executePrintWithPageStyle('portrait', html, 7);
+    }
+
+    function printYearHoursA4() {
+      const year = parseInt(document.getElementById('print-hours-year').value, 10) || new Date().getFullYear();
+
+      let total = { F: 0, S: 0, N: 0, Z: 0, LG: 0, U: 0, K: 0, FS: 0, ist: 0, verr: 0, mehr: 0, workedVerr: 0, fsAufbau: 0 };
+      let rowsHtml = '';
+      let decEndFS = 0;
+
+      for (let m = 0; m < 12; m++) {
+        const daysInMonth = new Date(year, m + 1, 0).getDate();
+        const ymKey = `${year}-${String(m + 1).padStart(2, '0')}`;
+        let c = { F: 0, S: 0, N: 0, Z: 0, LG: 0, U: 0, K: 0, FS: 0, ist: 0, verr: 0, mehr: 0, workedVerr: 0, fsUsed: 0, unpaidChild: 0 };
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = toISODate(new Date(year, m, d));
+          const entry = entriesDB[iso];
+          const planned = rosterDB[iso];
+          const calc = calculateDay(iso, entry);
+          const shift = entry ? (entry.shift || entry.tazp) : planned;
+
+          if (entry && entry.unpaidChild) c.unpaidChild++;
+          if (shift === '0112') c.F++;
+          else if (shift === '0111') c.S++;
+          else if (shift === '0113') c.N++;
+          else if (shift === '0135') c.Z++;
+          else if (shift === 'LEHRGANG') c.LG++;
+          else if (shift === 'URLAUB' || shift === '0109') c.U++;
+          else if (shift === 'KRANK') c.K++;
+          else if (shift === 'FS') c.FS++;
+
+          c.ist += calc.ist;
+          c.verr += calc.verr;
+          c.mehr += calc.mehr;
+          c.fsUsed += (calc.fsUsed || 0);
+          if (calc.isWorked) c.workedVerr += calc.verr;
+        }
+
+        const effBase = PAYOUT_BASELINE_HOURS - (c.unpaidChild * 5.0);
+        const fsAufbau = (c.verr > 0) ? Math.round((c.verr - effBase) * 100) / 100 : 0;
+
+        if (m === 11) {
+          const prevFS = getFsPrevValueForMonth(year, 11);
+          const mMeta = (metaDB.months && metaDB.months[ymKey]) || { payout: 0, corr: 0 };
+          decEndFS = Math.round((prevFS + fsAufbau - c.fsUsed - (mMeta.payout || 0) + (mMeta.corr || 0)) * 100) / 100;
+        }
+
+        total.F += c.F; total.S += c.S; total.N += c.N; total.Z += c.Z;
+        total.LG += c.LG; total.U += c.U; total.K += c.K; total.FS += c.FS;
+        total.ist += c.ist; total.verr += c.verr; total.mehr += c.mehr;
+        total.workedVerr += c.workedVerr; total.fsAufbau += fsAufbau;
+
+        rowsHtml += `
+          <tr>
+            <td style="font-weight:700;">${MONTH_NAMES[m]}</td>
+            <td style="text-align:center;">${c.F || ''}</td>
+            <td style="text-align:center;">${c.S || ''}</td>
+            <td style="text-align:center;">${c.N || ''}</td>
+            <td style="text-align:center;">${c.Z || ''}</td>
+            <td style="text-align:center;">${c.LG || ''}</td>
+            <td style="text-align:center;">${c.U || ''}</td>
+            <td style="text-align:center;">${c.K || ''}</td>
+            <td style="text-align:center;">${c.FS || ''}</td>
+            <td style="text-align:right; font-family:monospace;">${fmtDec(c.ist)}</td>
+            <td style="text-align:right; font-family:monospace; font-weight:700;">${fmtDec(c.verr)}</td>
+            <td style="text-align:right; font-family:monospace;">${fmtDec(c.mehr, true)}</td>
+            <td style="text-align:right; font-family:monospace;">${fmtDec(fsAufbau, true)}</td>
+          </tr>
+        `;
+      }
+
+      const yearStr = String(year);
+      const vacationTaken = getVacationTakenInYear(yearStr);
+      const baseVac = (metaDB.vacationBase && metaDB.vacationBase[yearStr] !== undefined) ? metaDB.vacationBase[yearStr] : DEFAULT_VACATION_DAYS;
+      const sonderU = metaDB.vacationSonder && metaDB.vacationSonder[yearStr] ? parseFloat(metaDB.vacationSonder[yearStr]) : 0;
+      const remVac = baseVac - vacationTaken;
+
+      const printDateStr = formatDateOnlyDE(new Date());
+      const uName = escapeHTML(metaDB.userName || '');
+      const uPers = escapeHTML(metaDB.userPersNr || '');
+      const kst = escapeHTML(metaDB.kostenstelle || '');
+
+      const html = `
+        <div class="print-page-sheet">
+          <div>
+            <div class="print-header">
+              <div class="print-header-date">Druckdatum: ${printDateStr}</div>
+              <div class="print-header-title">Jahresübersicht Stunden ${year}</div>
+              <div class="print-header-right">${kst}</div>
+            </div>
+
+            <div class="print-summary-grid" style="margin-top:6px; margin-bottom:10px;">
+              <div class="print-summary-box">
+                <div class="print-summary-label">VERR Gesamt ${year}</div>
+                <div class="print-summary-val">${fmtDec(total.verr)} h</div>
+                <div class="print-summary-sub">Reine AZ: ${fmtDec(total.workedVerr)} h</div>
+              </div>
+              <div class="print-summary-box">
+                <div class="print-summary-label">Mehrarbeit Gesamt</div>
+                <div class="print-summary-val">${fmtDec(total.mehr, true)} h</div>
+                <div class="print-summary-sub">IST Gesamt: ${fmtDec(total.ist)} h</div>
+              </div>
+              <div class="print-summary-box">
+                <div class="print-summary-label">FS-Konto (Ende Dez.)</div>
+                <div class="print-summary-val">${fmtDec(decEndFS)} h</div>
+                <div class="print-summary-sub">Aufbau Jahr: ${fmtDec(total.fsAufbau, true)} h</div>
+              </div>
+              <div class="print-summary-box">
+                <div class="print-summary-label">Urlaub ${year}</div>
+                <div class="print-summary-val">${String(remVac).replace('.', ',')} Tg. Rest</div>
+                <div class="print-summary-sub">Basis: ${baseVac} | Geb.: ${vacationTaken}${sonderU > 0 ? ' | Sond.: +' + sonderU : ''}</div>
+              </div>
+            </div>
+
+            <table class="print-hours-table year-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left; width:16%;">Monat</th>
+                  <th style="text-align:center;">F</th>
+                  <th style="text-align:center;">S</th>
+                  <th style="text-align:center;">N</th>
+                  <th style="text-align:center;">Z</th>
+                  <th style="text-align:center;">LG</th>
+                  <th style="text-align:center;">U</th>
+                  <th style="text-align:center;">K</th>
+                  <th style="text-align:center;">FS</th>
+                  <th style="text-align:right; width:11%;">IST (h)</th>
+                  <th style="text-align:right; width:11%;">VERR (h)</th>
+                  <th style="text-align:right; width:11%;">Mehr (h)</th>
+                  <th style="text-align:right; width:12%;">FS-Aufbau</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot>
+                <tr>
+                  <td>GESAMT ${year}</td>
+                  <td style="text-align:center;">${total.F}</td>
+                  <td style="text-align:center;">${total.S}</td>
+                  <td style="text-align:center;">${total.N}</td>
+                  <td style="text-align:center;">${total.Z}</td>
+                  <td style="text-align:center;">${total.LG}</td>
+                  <td style="text-align:center;">${total.U}</td>
+                  <td style="text-align:center;">${total.K}</td>
+                  <td style="text-align:center;">${total.FS}</td>
+                  <td style="text-align:right; font-family:monospace;">${fmtDec(total.ist)}</td>
+                  <td style="text-align:right; font-family:monospace;">${fmtDec(total.verr)}</td>
+                  <td style="text-align:right; font-family:monospace;">${fmtDec(total.mehr, true)}</td>
+                  <td style="text-align:right; font-family:monospace;">${fmtDec(total.fsAufbau, true)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="print-footer">
+            <div>Name: ${uName || '—'}</div>
+            <div>Personalnummer: ${uPers || '—'}</div>
+          </div>
+        </div>
+      `;
+
+      executePrintWithPageStyle('portrait', html, 10);
     }
 
     /********************************************************************
@@ -2601,7 +3376,7 @@
       a.click();
     }
 
-    function applyTheme(mode) {
+    function applyTheme(mode, triggerSync = false) {
       metaDB.theme = mode; saveJSON(STORAGE_KEYS.META, metaDB);
       const isDark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('dark', isDark);
@@ -2609,6 +3384,7 @@
         const btn = document.getElementById(`theme-${m}`);
         if (btn) btn.className = (m === mode) ? 'flex-1 py-1.5 rounded-lg text-sm font-bold bg-blue-600 text-white shadow-md' : 'flex-1 py-1.5 rounded-lg text-sm font-bold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900';
       });
+      if (triggerSync) triggerBackgroundDriveSync();
     }
 
     /********************************************************************
@@ -2779,7 +3555,7 @@
         if (!metaDB.months) metaDB.months = {};
         
         const inputPrevVal = parseFloat(document.getElementById('fs-input-prev').value) || 0;
-        const autoPrevVal = getFsPrevValueForMonth(overviewYear, overviewMonth);
+        const autoPrevVal = getFsPrevValueForMonth(overviewYear, overviewMonth, true);
         const isManuallySet = (Math.abs(inputPrevVal - autoPrevVal) > 0.01);
 
         metaDB.months[ymKey] = { 
@@ -2789,12 +3565,11 @@
           isManuallySet: isManuallySet
         };
 
-        const taken = getVacationTakenInYear(yearStr); 
-        const desiredCurrentRest = parseFloat(String(document.getElementById('vac-input-current').value).replace(',', '.'));
+        const desiredBaseVac = parseFloat(String(document.getElementById('vac-input-current').value).replace(',', '.'));
         const inputSonder = parseFloat(String(document.getElementById('vac-input-sonder').value).replace(',', '.'));
         
         if (!metaDB.vacationBase) metaDB.vacationBase = {}; 
-        if (!isNaN(desiredCurrentRest)) metaDB.vacationBase[yearStr] = desiredCurrentRest + taken;
+        if (!isNaN(desiredBaseVac)) metaDB.vacationBase[yearStr] = desiredBaseVac;
         
         if (!metaDB.vacationSonder) metaDB.vacationSonder = {};
         metaDB.vacationSonder[yearStr] = isNaN(inputSonder) ? 0 : inputSonder;
@@ -2803,32 +3578,84 @@
       });
 
       // EINSTELLUNGEN & ZAHNRAD (Global)
+      function savePersonalSettingsFields() {
+        const nameEl = document.getElementById('setting-user-name');
+        const persEl = document.getElementById('setting-user-persnr');
+        if (nameEl) metaDB.userName = nameEl.value.trim();
+        if (persEl) metaDB.userPersNr = persEl.value.trim();
+        saveJSON(STORAGE_KEYS.META, metaDB);
+      }
+
       document.querySelectorAll('.btn-open-settings-modal').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.getElementById('setting-night-sunday').checked = !!metaDB.nightShiftSunday;
-          document.getElementById('setting-hide-patterns').checked = !!metaDB.hidePatterns;
-          document.getElementById('setting-roster-only').checked = !!metaDB.rosterOnly;
+          document.getElementById('setting-user-name').value = metaDB.userName || '';
+          document.getElementById('setting-user-persnr').value = metaDB.userPersNr || '';
           document.getElementById('modal-settings').classList.remove('hidden');
         });
       });
-      document.getElementById('btn-close-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.add('hidden'));
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        savePersonalSettingsFields();
+        document.getElementById('modal-settings').classList.add('hidden');
+      });
       document.getElementById('btn-save-settings').addEventListener('click', () => { 
-        metaDB.nightShiftSunday = document.getElementById('setting-night-sunday').checked; 
+        savePersonalSettingsFields();
+        triggerBackgroundDriveSync();
+        document.getElementById('modal-settings').classList.add('hidden'); 
+      });
+      document.getElementById('theme-light').addEventListener('click', () => applyTheme('light', true));
+      document.getElementById('theme-dark').addEventListener('click', () => applyTheme('dark', true));
+      document.getElementById('theme-system').addEventListener('click', () => applyTheme('system', true));
+
+      // VERHALTEN (Untermenü -> ✕ springt zurück zu Einstellungen)
+      document.getElementById('btn-open-behavior-modal').addEventListener('click', () => {
+        savePersonalSettingsFields();
+        document.getElementById('setting-night-sunday').checked = !!metaDB.nightShiftSunday;
+        document.getElementById('setting-hide-patterns').checked = !!metaDB.hidePatterns;
+        document.getElementById('setting-roster-only').checked = !!metaDB.rosterOnly;
+        document.getElementById('modal-settings').classList.add('hidden');
+        document.getElementById('modal-behavior').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-behavior').addEventListener('click', () => {
+        document.getElementById('modal-behavior').classList.add('hidden');
+        document.getElementById('modal-settings').classList.remove('hidden');
+      });
+      document.getElementById('btn-save-behavior').addEventListener('click', () => {
+        metaDB.nightShiftSunday = document.getElementById('setting-night-sunday').checked;
         metaDB.hidePatterns = document.getElementById('setting-hide-patterns').checked;
         metaDB.rosterOnly = document.getElementById('setting-roster-only').checked;
-        saveJSON(STORAGE_KEYS.META, metaDB); 
-        document.getElementById('modal-settings').classList.add('hidden'); 
+        saveJSON(STORAGE_KEYS.META, metaDB);
+        triggerBackgroundDriveSync();
         applyHidePatternsState();
         applyRosterOnlyState();
+        document.getElementById('modal-behavior').classList.add('hidden');
+        document.getElementById('modal-settings').classList.remove('hidden');
       });
-      document.getElementById('theme-light').addEventListener('click', () => applyTheme('light')); document.getElementById('theme-dark').addEventListener('click', () => applyTheme('dark')); document.getElementById('theme-system').addEventListener('click', () => applyTheme('system'));
 
-      // BACKUP
+      // DRUCKEN (Untermenü -> ✕ springt zurück zu Einstellungen)
+      document.getElementById('btn-open-print-modal').addEventListener('click', () => {
+        savePersonalSettingsFields();
+        populatePrintSelectors();
+        document.getElementById('modal-settings').classList.add('hidden');
+        document.getElementById('modal-print').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-print').addEventListener('click', () => {
+        document.getElementById('modal-print').classList.add('hidden');
+        document.getElementById('modal-settings').classList.remove('hidden');
+      });
+      document.getElementById('btn-print-roster').addEventListener('click', printRosterA4);
+      document.getElementById('btn-print-hours-month').addEventListener('click', printMonthHoursA4);
+      document.getElementById('btn-print-hours-year').addEventListener('click', printYearHoursA4);
+
+      // BACKUP (Untermenü -> ✕ springt zurück zu Einstellungen)
       document.getElementById('btn-open-backup-modal').addEventListener('click', () => {
+        savePersonalSettingsFields();
         document.getElementById('modal-settings').classList.add('hidden');
         document.getElementById('modal-backup').classList.remove('hidden');
       });
-      document.getElementById('btn-close-backup').addEventListener('click', () => document.getElementById('modal-backup').classList.add('hidden'));
+      document.getElementById('btn-close-backup').addEventListener('click', () => {
+        document.getElementById('modal-backup').classList.add('hidden');
+        document.getElementById('modal-settings').classList.remove('hidden');
+      });
       
       document.getElementById('btn-full-backup-export').addEventListener('click', exportFullBackupCSV);
       document.getElementById('input-full-backup-import').addEventListener('change', (e) => { 
@@ -2841,8 +3668,9 @@
       document.getElementById('btn-month-csv-export').addEventListener('click', () => generateMonthOrYearCSV(false));
       document.getElementById('btn-year-csv-export').addEventListener('click', () => generateMonthOrYearCSV(true));
 
-      // DRIVE SYNC & KOPIEREN
+      // DRIVE SYNC & KOPIEREN (Untermenü -> ✕ springt zurück zu Einstellungen)
       document.getElementById('btn-open-drive-modal').addEventListener('click', () => {
+        savePersonalSettingsFields();
         document.getElementById('modal-settings').classList.add('hidden');
         document.getElementById('drive-auto-sync').checked = !!metaDB.driveAuto; document.getElementById('drive-url-input').value = metaDB.driveUrl || '';
         document.getElementById('drive-sync-status').classList.add('hidden'); document.getElementById('drive-help-text').classList.add('hidden');
@@ -2852,7 +3680,9 @@
       
       document.getElementById('btn-close-drive').addEventListener('click', () => {
         metaDB.driveAuto = document.getElementById('drive-auto-sync').checked; metaDB.driveUrl = document.getElementById('drive-url-input').value.trim();
-        saveJSON(STORAGE_KEYS.META, metaDB); document.getElementById('modal-drive').classList.add('hidden');
+        saveJSON(STORAGE_KEYS.META, metaDB);
+        document.getElementById('modal-drive').classList.add('hidden');
+        document.getElementById('modal-settings').classList.remove('hidden');
         refreshCloudStatusUI();
       });
       document.getElementById('btn-drive-push').addEventListener('click', () => syncPushToGoogleDrive(true));
