@@ -203,6 +203,7 @@
       }
       .print-page-sheet.sheet-full-landscape { height: 188mm; max-height: 188mm; overflow: hidden; }
       .print-page-sheet.sheet-full-portrait  { height: 274mm; max-height: 274mm; overflow: hidden; }
+      .print-page-break { page-break-after: always; break-after: page; }
 
       .print-header {
         display: grid;
@@ -938,7 +939,8 @@
         <div>
           <label for="print-roster-range" class="text-[10px] font-bold text-slate-500 block mb-1">Zeitraum</label>
           <select id="print-roster-range" class="w-full p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-bold text-xs">
-            <option value="full">Ganzes Jahr (Jan – Dez)</option>
+            <option value="full">Ganzes Jahr – 1 Seite (Jan – Dez)</option>
+            <option value="full2">Ganzes Jahr – 2 Seiten (Jan – Dez)</option>
             <option value="h1">1. Jahreshälfte (Jan – Jun)</option>
             <option value="h2">2. Jahreshälfte (Jul – Dez)</option>
           </select>
@@ -2981,72 +2983,74 @@
         monthsMap[displayMonth].push(w);
       });
 
-      let startMonth = 0, endMonth = 11;
-      let rangeSuffix = '';
-      let gridModeClass = orientation === 'portrait' ? 'full-portrait' : 'full-landscape';
-
-      if (range === 'h1') {
-        startMonth = 0; endMonth = 5;
-        rangeSuffix = ' – 1. Jahreshälfte';
-        gridModeClass = orientation === 'portrait' ? 'half-portrait' : 'half-landscape';
-      } else if (range === 'h2') {
-        startMonth = 6; endMonth = 11;
-        rangeSuffix = ' – 2. Jahreshälfte';
-        gridModeClass = orientation === 'portrait' ? 'half-portrait' : 'half-landscape';
-      }
-
-      let monthsHtml = '';
-      for (let m = startMonth; m <= endMonth; m++) {
-        let rowsHtml = '';
-        monthsMap[m].forEach(w => {
-          let cellsHtml = `<div class="print-kw-cell"><span>KW</span><span>${w.kw}</span></div>`;
-          w.days.forEach((dayObj, idx) => {
-            const iso = toISODate(dayObj);
-            const isWeekend = (idx >= 5);
-            const hol = isHoliday(iso);
-            const code = rosterDB[iso] || '';
-            const cellCls = getShiftCellClass(code, isWeekend);
-            const starHtml = hol ? `<span class="print-day-star">★</span>` : '';
-            const letter = getShiftShortLetter(code) || (hol ? 'Ft' : '');
-
-            cellsHtml += `
-              <div class="print-day-cell ${cellCls}">
-                ${starHtml}
-                <div class="print-day-wd">${WD_NAMES[dayObj.getDay()]}</div>
-                <div class="print-day-dt">${String(dayObj.getDate()).padStart(2, '0')}.${String(dayObj.getMonth() + 1).padStart(2, '0')}</div>
-                <div class="print-day-code">${letter}</div>
-              </div>
-            `;
-          });
-          rowsHtml += `<div class="print-kw-row">${cellsHtml}</div>`;
-        });
-
-        monthsHtml += `
-          <div class="print-month-card">
-            <div class="print-month-title">${MONTH_NAMES[m]} ${year}</div>
-            ${rowsHtml}
-          </div>
-        `;
-      }
-
       const printDateStr = formatDateOnlyDE(new Date());
       const uName = escapeHTML(metaDB.userName || '');
       const uPers = escapeHTML(metaDB.userPersNr || '');
-
       const headerRightText = [uName, uPers].filter(Boolean).join(' • ');
 
-      const html = `
-        <div class="print-page-sheet sheet-${gridModeClass}">
-          <div class="print-header">
-            <div class="print-header-date">Druckdatum: ${printDateStr}</div>
-            <div class="print-header-title">Schichtplanübersicht ${year}${rangeSuffix}</div>
-            <div class="print-header-right">${headerRightText}</div>
+      const buildSheet = (startMonth, endMonth, rangeSuffix, gridModeClass, addPageBreak = false) => {
+        let monthsHtml = '';
+        for (let m = startMonth; m <= endMonth; m++) {
+          let rowsHtml = '';
+          monthsMap[m].forEach(w => {
+            let cellsHtml = `<div class="print-kw-cell"><span>KW</span><span>${w.kw}</span></div>`;
+            w.days.forEach((dayObj, idx) => {
+              const iso = toISODate(dayObj);
+              const isWeekend = (idx >= 5);
+              const hol = isHoliday(iso);
+              const code = rosterDB[iso] || '';
+              const cellCls = getShiftCellClass(code, isWeekend);
+              const starHtml = hol ? `<span class="print-day-star">★</span>` : '';
+              const letter = getShiftShortLetter(code) || (hol ? 'Ft' : '');
+
+              cellsHtml += `
+                <div class="print-day-cell ${cellCls}">
+                  ${starHtml}
+                  <div class="print-day-wd">${WD_NAMES[dayObj.getDay()]}</div>
+                  <div class="print-day-dt">${String(dayObj.getDate()).padStart(2, '0')}.${String(dayObj.getMonth() + 1).padStart(2, '0')}</div>
+                  <div class="print-day-code">${letter}</div>
+                </div>
+              `;
+            });
+            rowsHtml += `<div class="print-kw-row">${cellsHtml}</div>`;
+          });
+
+          monthsHtml += `
+            <div class="print-month-card">
+              <div class="print-month-title">${MONTH_NAMES[m]} ${year}</div>
+              ${rowsHtml}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="print-page-sheet sheet-${gridModeClass}${addPageBreak ? ' print-page-break' : ''}">
+            <div class="print-header">
+              <div class="print-header-date">Druckdatum: ${printDateStr}</div>
+              <div class="print-header-title">Schichtplanübersicht ${year}${rangeSuffix}</div>
+              <div class="print-header-right">${headerRightText}</div>
+            </div>
+            <div class="print-roster-grid ${gridModeClass}">
+              ${monthsHtml}
+            </div>
           </div>
-          <div class="print-roster-grid ${gridModeClass}">
-            ${monthsHtml}
-          </div>
-        </div>
-      `;
+        `;
+      };
+
+      const halfGridClass = orientation === 'portrait' ? 'half-portrait' : 'half-landscape';
+      const fullGridClass = orientation === 'portrait' ? 'full-portrait' : 'full-landscape';
+
+      let html = '';
+      if (range === 'full2') {
+        html = buildSheet(0, 5, ' – 1. Jahreshälfte', halfGridClass, true)
+             + buildSheet(6, 11, ' – 2. Jahreshälfte', halfGridClass, false);
+      } else if (range === 'h1') {
+        html = buildSheet(0, 5, ' – 1. Jahreshälfte', halfGridClass, false);
+      } else if (range === 'h2') {
+        html = buildSheet(6, 11, ' – 2. Jahreshälfte', halfGridClass, false);
+      } else {
+        html = buildSheet(0, 11, '', fullGridClass, false);
+      }
 
       executePrintWithPageStyle(orientation, html, range === 'full' ? 5 : 6);
     }
